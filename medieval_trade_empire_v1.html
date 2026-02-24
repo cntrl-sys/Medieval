@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medieval Trade Empire – London 1348</title>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchment: #c8a96e;
+  --parchment-dark: #9e7a42;
+  --parchment-light: #e8d5a3;
+  --ink: #1a0e05;
+  --ink-light: #3d2208;
+  --gold: #c9922a;
+  --gold-bright: #f0c040;
+  --crimson: #8b1a1a;
+  --forest: #1e4a2a;
+  --deep-blue: #0d1f3c;
+  --bg: #0a0704;
+  --panel: #1a120a;
+  --panel-border: #5a3a18;
+  --seal-red: #7a1515;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--parchment-light);
+  font-family: 'IM Fell English', serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.5;
+}
+
+/* Header */
+#header {
+  background: linear-gradient(180deg, #0d0804 0%, #1a100a 100%);
+  border-bottom: 2px solid var(--gold);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+#header h1 {
+  font-family: 'UnifrakturMaguntia', cursive;
+  font-size: 2rem;
+  color: var(--gold-bright);
+  text-shadow: 0 0 20px rgba(240,192,64,0.4);
+  letter-spacing: 2px;
+}
+
+#header .subtitle {
+  font-style: italic;
+  color: var(--parchment);
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.stats-bar {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.stat-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--panel-border);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+}
+
+.stat-pill .icon { font-size: 1rem; }
+.stat-pill .value { color: var(--gold-bright); font-weight: bold; }
+
+.stat-pill.reputation .fill-bar {
+  width: 60px; height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.stat-pill.reputation .fill-bar span {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  transition: width 0.5s ease;
+}
+
+/* Main layout */
+#game {
+  display: grid;
+  grid-template-columns: 280px 1fr 280px;
+  grid-template-rows: auto auto;
+  gap: 12px;
+  padding: 12px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Panels */
+.panel {
+  background: linear-gradient(135deg, #1a120a 0%, #120d07 100%);
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg, transparent, transparent 40px,
+    rgba(255,200,80,0.01) 40px, rgba(255,200,80,0.01) 41px
+  );
+  pointer-events: none;
+}
+
+.panel-header {
+  background: linear-gradient(90deg, #2a1a0e, #1a120a);
+  border-bottom: 1px solid var(--panel-border);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-header h3 {
+  font-family: 'IM Fell English SC', serif;
+  color: var(--gold-bright);
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.panel-header .seal {
+  width: 20px; height: 20px;
+  background: var(--seal-red);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.6rem;
+  border: 1px solid #aa4444;
+}
+
+.panel-body { padding: 12px; }
+
+/* Market */
+#market { grid-column: 2; grid-row: 1 / 3; }
+
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.market-table th {
+  color: var(--gold);
+  font-family: 'IM Fell English SC', serif;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--panel-border);
+  text-align: left;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+}
+
+.market-table td {
+  padding: 8px;
+  border-bottom: 1px solid rgba(90,58,24,0.3);
+  vertical-align: middle;
+}
+
+.market-table tr:hover td { background: rgba(255,200,80,0.04); }
+
+.good-name {
+  font-weight: bold;
+  color: var(--parchment-light);
+}
+
+.good-icon { font-size: 1.2rem; margin-right: 6px; }
+
+.price-cell {
+  font-size: 1rem;
+  font-weight: bold;
+}
+.price-up { color: #7ec87e; }
+.price-down { color: #c87e7e; }
+.price-neutral { color: var(--parchment); }
+
+.price-trend {
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.price-bar {
+  width: 80px; height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+}
+.price-bar span {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  transition: width 0.8s ease;
+}
+
+.buy-btn, .sell-btn {
+  border: none;
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-family: 'IM Fell English', serif;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin: 1px;
+}
+
+.buy-btn {
+  background: linear-gradient(135deg, #1e4a2a, #2a6a3a);
+  color: #a0f0a0;
+  border: 1px solid #3a7a4a;
+}
+.buy-btn:hover { background: linear-gradient(135deg, #2a6a3a, #3a8a4a); transform: scale(1.05); }
+.buy-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+.sell-btn {
+  background: linear-gradient(135deg, #5a1a1a, #7a2a2a);
+  color: #f0a0a0;
+  border: 1px solid #8a3a3a;
+}
+.sell-btn:hover { background: linear-gradient(135deg, #7a2a2a, #9a3a3a); transform: scale(1.05); }
+.sell-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+/* Inventory */
+.inv-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(90,58,24,0.3);
+  gap: 8px;
+}
+
+.inv-icon { font-size: 1.4rem; }
+
+.inv-details { flex: 1; }
+.inv-name { font-size: 0.85rem; color: var(--parchment-light); }
+.inv-count { 
+  font-size: 1.2rem; 
+  font-weight: bold; 
+  color: var(--gold-bright);
+  font-family: 'IM Fell English SC', serif;
+}
+
+.inv-bar {
+  height: 3px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  margin-top: 3px;
+  overflow: hidden;
+}
+.inv-bar span {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  transition: width 0.5s ease;
+}
+
+.capacity-info {
+  font-size: 0.7rem;
+  color: var(--parchment);
+  opacity: 0.6;
+  text-align: right;
+  margin-top: 4px;
+}
+
+/* Events log */
+#event-log .log-entry {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(90,58,24,0.2);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.log-entry .log-icon { font-size: 0.9rem; flex-shrink: 0; margin-top: 1px; }
+.log-entry.good { color: #9edd9e; }
+.log-entry.bad { color: #dd9e9e; }
+.log-entry.neutral { color: var(--parchment); opacity: 0.8; }
+.log-entry.event { color: #f0d080; }
+.log-entry .log-time { opacity: 0.4; font-size: 0.7rem; flex-shrink: 0; }
+
+/* Upgrades */
+.upgrade-card {
+  background: rgba(255,200,80,0.04);
+  border: 1px solid rgba(90,58,24,0.5);
+  border-radius: 3px;
+  padding: 10px;
+  margin-bottom: 8px;
+  transition: border-color 0.2s;
+}
+.upgrade-card:hover { border-color: var(--gold); }
+.upgrade-card.owned { border-color: var(--forest); background: rgba(30,74,42,0.15); }
+.upgrade-card.locked { opacity: 0.5; }
+
+.upgrade-name {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.85rem;
+  color: var(--gold);
+  margin-bottom: 3px;
+}
+.upgrade-card.owned .upgrade-name { color: #7ec87e; }
+
+.upgrade-desc {
+  font-size: 0.72rem;
+  color: var(--parchment);
+  opacity: 0.7;
+  margin-bottom: 6px;
+  font-style: italic;
+}
+
+.upgrade-cost {
+  font-size: 0.75rem;
+  color: var(--gold-bright);
+}
+
+.upgrade-btn {
+  background: linear-gradient(135deg, #3a2a10, #5a3a18);
+  border: 1px solid var(--gold);
+  color: var(--gold-bright);
+  font-family: 'IM Fell English', serif;
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  border-radius: 3px;
+  cursor: pointer;
+  float: right;
+  transition: all 0.15s;
+}
+.upgrade-btn:hover { background: linear-gradient(135deg, #5a3a18, #7a5028); }
+.upgrade-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Routes */
+.route-card {
+  background: rgba(13,31,60,0.3);
+  border: 1px solid rgba(40,70,120,0.4);
+  border-radius: 3px;
+  padding: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.route-card:hover { border-color: rgba(100,150,220,0.6); background: rgba(13,31,60,0.5); }
+.route-card.active { border-color: var(--gold); }
+.route-card .route-name { font-family: 'IM Fell English SC', serif; font-size: 0.85rem; color: #a0c0e0; }
+.route-card .route-info { font-size: 0.72rem; color: var(--parchment); opacity: 0.65; font-style: italic; margin-top: 2px; }
+.route-card .route-bonus { font-size: 0.75rem; color: var(--gold-bright); margin-top: 3px; }
+.route-card .route-cost { font-size: 0.72rem; color: #c0c0c0; }
+.route-card.locked { opacity: 0.4; cursor: not-allowed; }
+
+.route-travel-btn {
+  background: linear-gradient(135deg, #0d1f3c, #1a3060);
+  border: 1px solid rgba(100,150,220,0.5);
+  color: #a0c0e0;
+  font-family: 'IM Fell English', serif;
+  font-size: 0.72rem;
+  padding: 3px 8px;
+  border-radius: 3px;
+  cursor: pointer;
+  float: right;
+  margin-top: -18px;
+  transition: all 0.15s;
+}
+.route-travel-btn:hover { background: linear-gradient(135deg, #1a3060, #2a4880); }
+.route-travel-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* Turn button */
+#turn-section {
+  grid-column: 1 / 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 12px;
+}
+
+#next-turn-btn {
+  background: linear-gradient(135deg, #3a2008, #5a3010, #7a4018);
+  border: 2px solid var(--gold);
+  color: var(--gold-bright);
+  font-family: 'UnifrakturMaguntia', cursive;
+  font-size: 1.4rem;
+  padding: 10px 40px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-shadow: 0 0 10px rgba(240,192,64,0.5);
+  box-shadow: 0 0 20px rgba(200,150,40,0.15), inset 0 1px 0 rgba(255,255,255,0.1);
+  letter-spacing: 2px;
+}
+
+#next-turn-btn:hover {
+  transform: scale(1.04);
+  box-shadow: 0 0 30px rgba(200,150,40,0.3), inset 0 1px 0 rgba(255,255,255,0.15);
+  background: linear-gradient(135deg, #5a3010, #7a4018, #9a5020);
+}
+
+#next-turn-btn:active { transform: scale(0.98); }
+
+#turn-info {
+  text-align: center;
+}
+#turn-info .turn-num {
+  font-family: 'UnifrakturMaguntia', cursive;
+  font-size: 1.2rem;
+  color: var(--gold-bright);
+}
+#turn-info .turn-season {
+  font-size: 0.75rem;
+  color: var(--parchment);
+  font-style: italic;
+}
+
+/* Event popup */
+#event-popup {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+#event-popup.show {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.event-modal {
+  background: linear-gradient(135deg, #1a0e05, #2a1a0a);
+  border: 2px solid var(--gold);
+  border-radius: 6px;
+  padding: 30px;
+  max-width: 480px;
+  width: 90%;
+  text-align: center;
+  transform: scale(0.8);
+  transition: transform 0.3s;
+  box-shadow: 0 0 60px rgba(200,150,40,0.2);
+  position: relative;
+}
+
+#event-popup.show .event-modal { transform: scale(1); }
+
+.event-modal::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, transparent, rgba(240,192,64,0.1), transparent);
+  pointer-events: none;
+}
+
+.event-icon-big { font-size: 3.5rem; margin-bottom: 12px; display: block; }
+.event-title {
+  font-family: 'UnifrakturMaguntia', cursive;
+  font-size: 1.8rem;
+  color: var(--gold-bright);
+  margin-bottom: 8px;
+}
+.event-desc {
+  color: var(--parchment-light);
+  font-style: italic;
+  line-height: 1.6;
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+}
+.event-effect {
+  font-size: 0.9rem;
+  padding: 8px 16px;
+  border-radius: 3px;
+  margin-bottom: 16px;
+  font-weight: bold;
+}
+.event-effect.negative { background: rgba(139,26,26,0.3); color: #f0a0a0; border: 1px solid rgba(139,26,26,0.5); }
+.event-effect.positive { background: rgba(30,74,42,0.3); color: #a0f0a0; border: 1px solid rgba(30,74,42,0.5); }
+.event-effect.mixed { background: rgba(90,58,24,0.3); color: var(--gold-bright); border: 1px solid rgba(90,58,24,0.5); }
+
+.dismiss-btn {
+  background: linear-gradient(135deg, #3a2008, #5a3010);
+  border: 1px solid var(--gold);
+  color: var(--gold-bright);
+  font-family: 'IM Fell English', serif;
+  font-size: 1rem;
+  padding: 8px 30px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.dismiss-btn:hover { background: linear-gradient(135deg, #5a3010, #7a4018); }
+
+/* Tax notice */
+.tax-badge {
+  background: rgba(139,26,26,0.25);
+  border: 1px solid rgba(139,26,26,0.4);
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  color: #f0a0a0;
+  margin-top: 8px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--panel); }
+::-webkit-scrollbar-thumb { background: var(--panel-border); border-radius: 3px; }
+
+.panel-body { max-height: 520px; overflow-y: auto; }
+#event-log .panel-body { max-height: 300px; }
+#market .panel-body { max-height: none; overflow-y: visible; }
+
+/* Qty selector */
+.qty-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.qty-btn {
+  width: 20px; height: 20px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid var(--panel-border);
+  color: var(--parchment);
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.1s;
+}
+.qty-btn:hover { background: rgba(255,255,255,0.15); }
+.qty-input {
+  width: 36px;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--panel-border);
+  color: var(--gold-bright);
+  text-align: center;
+  font-family: 'IM Fell English', serif;
+  font-size: 0.85rem;
+  padding: 2px 4px;
+  border-radius: 2px;
+}
+
+/* Animated shimmer on gold elements */
+@keyframes goldShimmer {
+  0% { opacity: 0.8; }
+  50% { opacity: 1; }
+  100% { opacity: 0.8; }
+}
+
+.gold-shimmer { animation: goldShimmer 2s ease-in-out infinite; }
+
+/* Turn progress */
+.turn-progress {
+  width: 200px; height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.turn-progress span {
+  display: block; height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--gold-bright));
+  transition: width 0.8s ease;
+}
+
+/* Rival section */
+.rival-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(90,58,24,0.3);
+  font-size: 0.8rem;
+}
+.rival-icon { font-size: 1.2rem; }
+.rival-name { flex: 1; color: var(--parchment); }
+.rival-wealth { color: var(--gold-bright); font-size: 0.75rem; }
+.rival-rep { color: #a0b0c0; font-size: 0.7rem; }
+
+/* Notification pulse */
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(200,150,40,0.4); }
+  50% { box-shadow: 0 0 0 8px rgba(200,150,40,0); }
+}
+.pulse { animation: pulse 2s infinite; }
+
+.section-divider {
+  border: none;
+  border-top: 1px solid rgba(90,58,24,0.4);
+  margin: 10px 0;
+}
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <h1>Medieval Trade Empire</h1>
+    <div class="subtitle">London, Anno Domini 1348 · Sei gegrüßet, ehrenwerter Kaufmann</div>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-pill">
+      <span class="icon">⚜️</span>
+      <span id="header-capital" class="value">—</span>
+      <span style="opacity:0.5;font-size:0.7rem">Florin</span>
+    </div>
+    <div class="stat-pill reputation">
+      <span class="icon">📜</span>
+      <span>Ruf</span>
+      <div class="fill-bar"><span id="rep-bar" style="width:20%"></span></div>
+      <span id="header-rep" class="value">—</span>
+    </div>
+    <div class="stat-pill">
+      <span class="icon">📅</span>
+      <span id="header-turn" class="value">—</span>
+    </div>
+  </div>
+</div>
+
+<div id="game">
+  <!-- LEFT PANEL: Inventory + Upgrades -->
+  <div style="display:flex;flex-direction:column;gap:12px;">
+    
+    <div class="panel">
+      <div class="panel-header">
+        <div class="seal">⚜</div>
+        <h3>Lager & Vorräte</h3>
+      </div>
+      <div class="panel-body" id="inventory-panel">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="seal">🔨</div>
+        <h3>Verbesserungen</h3>
+      </div>
+      <div class="panel-body" id="upgrades-panel">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CENTER: Market -->
+  <div class="panel" id="market">
+    <div class="panel-header">
+      <div class="seal">⚖</div>
+      <h3>Londoner Warenmarkt</h3>
+      <span style="margin-left:auto;font-size:0.7rem;color:var(--parchment);opacity:0.6;font-style:italic" id="market-desc">Die Preise ändern sich jede Runde</span>
+    </div>
+    <div class="panel-body" style="max-height:none;">
+      <table class="market-table">
+        <thead>
+          <tr>
+            <th>Ware</th>
+            <th>Preis</th>
+            <th>Trend</th>
+            <th>Angebot</th>
+            <th>Menge</th>
+            <th>Handel</th>
+          </tr>
+        </thead>
+        <tbody id="market-body">
+          <!-- filled by JS -->
+        </tbody>
+      </table>
+      
+      <hr class="section-divider" style="margin-top:16px">
+
+      <div class="panel-header" style="background:transparent;border:none;padding:8px 0 4px 0;">
+        <div class="seal">⚓</div>
+        <h3 style="font-size:0.8rem;">Handelsrouten</h3>
+      </div>
+      <div id="routes-panel"><!-- filled by JS --></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Events + Rivals -->
+  <div style="display:flex;flex-direction:column;gap:12px;">
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="seal">⚔</div>
+        <h3>Stadtchronik</h3>
+      </div>
+      <div class="panel-body" id="event-log" style="max-height:280px;overflow-y:auto;">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="seal">👁</div>
+        <h3>Rivalen</h3>
+      </div>
+      <div class="panel-body" id="rivals-panel" style="max-height:200px;overflow-y:auto;">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="seal">👑</div>
+        <h3>Steuern & Status</h3>
+      </div>
+      <div class="panel-body" id="tax-panel">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom: Turn button -->
+  <div id="turn-section">
+    <div id="turn-info">
+      <div class="turn-num" id="turn-display">Runde I</div>
+      <div class="turn-season" id="season-display">Frühling · 1348</div>
+    </div>
+    <div>
+      <button id="next-turn-btn" class="pulse" onclick="nextTurn()">⚜ Nächste Runde ⚜</button>
+      <div style="text-align:center;margin-top:6px">
+        <div class="turn-progress"><span id="progress-bar" style="width:0%"></span></div>
+      </div>
+    </div>
+    <div id="turn-info" style="text-align:right">
+      <div style="font-size:0.75rem;color:var(--parchment);opacity:0.6">Kapital nächste Runde</div>
+      <div id="next-tax-display" style="font-size:0.85rem;color:#f0a0a0">−0 Florin Steuer</div>
+    </div>
+  </div>
+</div>
+
+<!-- Event Popup -->
+<div id="event-popup">
+  <div class="event-modal">
+    <span class="event-icon-big" id="ep-icon">⚡</span>
+    <div class="event-title" id="ep-title">Ereignis</div>
+    <div class="event-desc" id="ep-desc">Beschreibung</div>
+    <div class="event-effect" id="ep-effect">Auswirkung</div>
+    <button class="dismiss-btn" onclick="dismissEvent()">Gott gebe uns Stärke – Es sei so</button>
+  </div>
+</div>
+
+<script>
+// ==================== GAME STATE ====================
+const SEASONS = ['Frühling','Sommer','Herbst','Winter'];
+const SEASON_ICONS = ['🌸','☀️','🍂','❄️'];
+
+const GOODS = [
+  { id:'wool',   name:'Wolle',     icon:'🐑', basePrice:12,  minP:6,  maxP:25,  volatility:0.15 },
+  { id:'linen',  name:'Leinen',    icon:'🌿', basePrice:18,  minP:10, maxP:35,  volatility:0.12 },
+  { id:'silk',   name:'Seide',     icon:'✨', basePrice:55,  minP:30, maxP:120, volatility:0.25 },
+  { id:'dye',    name:'Farbstoff', icon:'🎨', basePrice:30,  minP:15, maxP:65,  volatility:0.2  },
+  { id:'grain',  name:'Getreide',  icon:'🌾', basePrice:8,   minP:3,  maxP:20,  volatility:0.18 },
+  { id:'wine',   name:'Wein',      icon:'🍷', basePrice:22,  minP:12, maxP:45,  volatility:0.14 },
+  { id:'spices', name:'Gewürze',   icon:'🫙', basePrice:80,  minP:45, maxP:160, volatility:0.28 },
+  { id:'iron',   name:'Eisenwaren',icon:'⚙️', basePrice:35,  minP:18, maxP:70,  volatility:0.16 },
+];
+
+const UPGRADES = [
+  { id:'big_warehouse', name:'Großes Lagerhaus', desc:'Erhöht Lagerkapazität auf 200 Einheiten', cost:500, req:null, effect:()=>{ gs.maxCapacity=200; }, owned:false },
+  { id:'workshop',      name:'Eigene Werkstatt', desc:'+15% Verkaufspreise für Wolle & Leinen', cost:800, req:'big_warehouse', effect:()=>{ gs.workshopBonus=true; }, owned:false },
+  { id:'trade_ship',    name:'Handelsschiff',    desc:'Schaltet Seerouten frei, +30% Fernhandelsbonus', cost:1500, req:null, effect:()=>{ gs.hasShip=true; unlockRoutes(['flanders','venice']); }, owned:false },
+  { id:'guild_member',  name:'Gildenmitglied',   desc:'+20 Ruf, niedrigere Steuern, exklusive Waren', cost:600, req:null, effect:()=>{ gs.reputation=Math.min(100,gs.reputation+20); gs.guildMember=true; }, owned:false },
+  { id:'royal_charter', name:'Königliche Charta', desc:'Zollfreiheit auf Inlandsrouten', cost:2000, req:'guild_member', effect:()=>{ gs.royalCharter=true; }, owned:false },
+  { id:'harbor_stall',  name:'Hafenstand',       desc:'+10% bessere Einkaufspreise, mehr Ware verfügbar', cost:350, req:null, effect:()=>{ gs.harborStall=true; }, owned:false },
+];
+
+const ROUTES = [
+  { id:'london',   name:'London Markt',      info:'Heimatmarkt, keine Reisekosten',  bonus:0,    cost:0,   locked:false,  req:null },
+  { id:'oxford',   name:'Oxford',            info:'Universitätsstadt, gute Preise',  bonus:0.1,  cost:20,  locked:false,  req:null },
+  { id:'bristol',  name:'Bristol',           info:'Hafenstadt im Westen',            bonus:0.15, cost:35,  locked:false,  req:null },
+  { id:'flanders', name:'Flandern',          info:'Textilzentrum Europas',           bonus:0.3,  cost:80,  locked:true,   req:'trade_ship' },
+  { id:'venice',   name:'Venedig',           info:'Gewürze & Seide günstig',         bonus:0.45, cost:140, locked:true,   req:'trade_ship' },
+  { id:'bruges',   name:'Brügge',            info:'Finanzplatz, Luxusgüter',         bonus:0.35, cost:100, locked:true,   req:'trade_ship' },
+];
+
+const EVENTS = [
+  { id:'plague',    icon:'☠️', title:'Die Schwarze Pest', desc:'Die Pest wütet in London. Händler fliehen, Preise kollabieren.',
+    effect: (gs)=>{ const loss=Math.floor(gs.capital*0.15); gs.capital-=loss; gs.reputation=Math.max(0,gs.reputation-10); return {type:'negative',text:`Verlust: ${loss} Florin. Ruf −10`}; }, prob:0.04 },
+  { id:'fire',      icon:'🔥', title:'Feuer im Lagerhaus', desc:'Ein Feuer vernichtet Teile Eurer Waren. Der Schaden ist erheblich.',
+    effect:(gs)=>{ let lost=0; GOODS.forEach(g=>{ const dmg=Math.floor((gs.inventory[g.id]||0)*0.4); gs.inventory[g.id]=Math.max(0,(gs.inventory[g.id]||0)-dmg); lost+=dmg; }); return {type:'negative',text:`Warenverlust: ~${lost} Einheiten durch Flammen`}; }, prob:0.06 },
+  { id:'theft',     icon:'🗡️', title:'Einbruch & Raub', desc:'Diebe überfielen Euer Lager in der Nacht.',
+    effect:(gs)=>{ const loss=Math.min(gs.capital,Math.floor(50+Math.random()*150)); gs.capital-=loss; return {type:'negative',text:`${loss} Florin gestohlen`}; }, prob:0.07 },
+  { id:'riot',      icon:'⚔️', title:'Politische Unruhen', desc:'Aufstände auf den Straßen. Handel kommt für eine Runde zum Erliegen.',
+    effect:(gs)=>{ gs.riotTurns=(gs.riotTurns||0)+1; gs.reputation=Math.max(0,gs.reputation-5); return {type:'negative',text:`Handel eingeschränkt nächste Runde. Ruf −5`}; }, prob:0.05 },
+  { id:'good_harvest',icon:'🌾',title:'Reiche Ernte', desc:'Eine außergewöhnlich reiche Ernte belebt den Handel.',
+    effect:(gs)=>{ const gain=Math.floor(30+Math.random()*80); gs.capital+=gain; return {type:'positive',text:`+${gain} Florin durch Handelsboost`}; }, prob:0.08 },
+  { id:'royal_visit',icon:'👑',title:'Königlicher Besuch', desc:'König Edward besucht London. Händler mit gutem Ruf werden belohnt.',
+    effect:(gs)=>{ if(gs.reputation>=50){ const gain=Math.floor(100+Math.random()*200); gs.capital+=gain; return {type:'positive',text:`+${gain} Florin königliche Gunst`}; } return {type:'mixed',text:`Euer Ruf reicht nicht für königliche Gunst`}; }, prob:0.05 },
+  { id:'new_trade',  icon:'⚓', title:'Neues Handelsabkommen', desc:'Eine Handelsdelegation bietet Euch exklusive Preise an.',
+    effect:(gs)=>{ gs.tradeBonus=(gs.tradeBonus||0)+0.1; return {type:'positive',text:`+10% Handelsbonus für 3 Runden`}; }, prob:0.06 },
+  { id:'guild_demand',icon:'⚜️',title:'Gildeforderung', desc:'Die Kaufmannsgilde verlangt eine Sonderzahlung.',
+    effect:(gs)=>{ const fee=gs.guildMember?50:120; gs.capital-=fee; return {type:'negative',text:`${fee} Florin Gildegebühr bezahlt`}; }, prob:0.06 },
+  { id:'storm',      icon:'🌊', title:'Seesturm', desc:'Ein schwerer Sturm auf der Nordsee zerstört mehrere Handelsschiffe.',
+    effect:(gs)=>{ if(gs.hasShip){ const loss=Math.floor(gs.capital*0.1); gs.capital-=loss; return {type:'negative',text:`Euer Schiff beschädigt. −${loss} Florin Reparatur`}; } return {type:'neutral',text:`Andere Händler verlieren ihre Schiffe – Eure Waren werden wertvoller`}; }, prob:0.05 },
+  { id:'discovery',  icon:'🗺️', title:'Neue Handelsroute entdeckt', desc:'Eure Kundschafter berichten von lukrativen neuen Märkten.',
+    effect:(gs)=>{ gs.reputation=Math.min(100,gs.reputation+8); return {type:'positive',text:`Ruf +8`}; }, prob:0.07 },
+];
+
+// ==================== GAME STATE OBJECT ====================
+let gs = {
+  capital: 300,
+  reputation: 20,
+  turn: 1,
+  seasonIdx: 0,
+  year: 1348,
+  inventory: {},
+  maxCapacity: 80,
+  prices: {},
+  priceTrends: {},
+  supply: {},
+  workshopBonus: false,
+  hasShip: false,
+  guildMember: false,
+  royalCharter: false,
+  harborStall: false,
+  activeRoute: 'london',
+  riotTurns: 0,
+  tradeBonus: 0,
+  tradeBonus_turns: 0,
+};
+
+// Init inventory
+GOODS.forEach(g => { gs.inventory[g.id] = 0; });
+
+// ==================== PRICE ENGINE ====================
+function initPrices() {
+  GOODS.forEach(g => {
+    gs.prices[g.id] = g.basePrice + Math.floor((Math.random()-0.5)*g.basePrice*0.3);
+    gs.priceTrends[g.id] = 0;
+    gs.supply[g.id] = Math.floor(30 + Math.random()*70);
+  });
+}
+
+function updatePrices() {
+  const season = gs.seasonIdx;
+  GOODS.forEach(g => {
+    const old = gs.prices[g.id];
+    let delta = (Math.random()-0.48) * g.basePrice * g.volatility;
+    // seasonal effects
+    if(g.id==='grain' && season===2) delta += 3; // autumn harvest
+    if(g.id==='wine'  && season===3) delta += 4; // winter wine demand
+    if(g.id==='wool'  && season===0) delta += 2; // spring shearing
+    // route bonus
+    const route = ROUTES.find(r=>r.id===gs.activeRoute);
+    if(route && !route.locked) {
+      delta *= (1 + route.bonus * 0.3);
+    }
+    gs.prices[g.id] = Math.max(g.minP, Math.min(g.maxP, Math.round(old + delta)));
+    gs.priceTrends[g.id] = gs.prices[g.id] - old;
+    // update supply
+    gs.supply[g.id] = Math.max(5, Math.min(200, gs.supply[g.id] + Math.floor((Math.random()-0.5)*20)));
+  });
+}
+
+function getBuyPrice(goodId) {
+  let p = gs.prices[goodId];
+  if(gs.harborStall) p = Math.floor(p * 0.9);
+  if(gs.riotTurns>0) p = Math.floor(p * 1.3);
+  return p;
+}
+
+function getSellPrice(goodId) {
+  let p = gs.prices[goodId];
+  const route = ROUTES.find(r=>r.id===gs.activeRoute);
+  if(route && !route.locked) p = Math.floor(p * (1 + route.bonus));
+  if(gs.workshopBonus && (goodId==='wool'||goodId==='linen')) p = Math.floor(p*1.15);
+  if(gs.tradeBonus>0) p = Math.floor(p*(1+gs.tradeBonus));
+  if(gs.riotTurns>0) p = Math.floor(p * 0.6);
+  return p;
+}
+
+// ==================== RIVALS ====================
+const rivals = [
+  { name:'Heinrich der Reiche',  icon:'🎩', wealth:400+Math.floor(Math.random()*200), rep:35, specialty:'Seide' },
+  { name:'Margarethe von Guild', icon:'👸', wealth:250+Math.floor(Math.random()*150), rep:55, specialty:'Gewürze' },
+  { name:'Thomas le Drapier',    icon:'🧔', wealth:150+Math.floor(Math.random()*100), rep:25, specialty:'Wolle' },
+];
+
+function updateRivals() {
+  rivals.forEach(r => {
+    r.wealth += Math.floor((Math.random()-0.3)*50);
+    r.rep = Math.max(0, Math.min(100, r.rep + Math.floor((Math.random()-0.4)*5)));
+    r.wealth = Math.max(50, r.wealth);
+  });
+}
+
+// ==================== TAX ====================
+function calcTax() {
+  let rate = 0.08;
+  if(gs.guildMember) rate -= 0.02;
+  if(gs.royalCharter) rate -= 0.03;
+  return Math.max(0, Math.floor(gs.capital * rate * 0.1));
+}
+
+// ==================== TRADING ====================
+function getQty(id) {
+  return parseInt(document.getElementById('qty-'+id)?.value)||1;
+}
+
+function buy(goodId) {
+  const qty = getQty(goodId);
+  const price = getBuyPrice(goodId);
+  const total = price * qty;
+  const inv = GOODS.reduce((s,g)=>s+(gs.inventory[g.id]||0),0);
+  if(gs.capital < total) { addLog('❌','Nicht genug Florin!','bad'); return; }
+  if(inv + qty > gs.maxCapacity) { addLog('❌','Lager ist voll!','bad'); return; }
+  if(gs.supply[goodId] < qty) { addLog('❌','Nicht genug Ware verfügbar!','bad'); return; }
+  gs.capital -= total;
+  gs.inventory[goodId] = (gs.inventory[goodId]||0) + qty;
+  gs.supply[goodId] -= qty;
+  const g = GOODS.find(x=>x.id===goodId);
+  addLog(g.icon, `Gekauft: ${qty}x ${g.name} für ${total} Florin`, 'neutral');
+  gs.reputation = Math.min(100, gs.reputation + 0.5);
+  render();
+}
+
+function sell(goodId) {
+  const qty = getQty(goodId);
+  if((gs.inventory[goodId]||0) < qty) { addLog('❌','Nicht genug auf Lager!','bad'); return; }
+  const price = getSellPrice(goodId);
+  const total = price * qty;
+  gs.capital += total;
+  gs.inventory[goodId] -= qty;
+  gs.supply[goodId] = Math.min(200, gs.supply[goodId] + qty);
+  const g = GOODS.find(x=>x.id===goodId);
+  addLog(g.icon, `Verkauft: ${qty}x ${g.name} für ${total} Florin`, 'good');
+  gs.reputation = Math.min(100, gs.reputation + 1);
+  render();
+}
+
+function travelRoute(routeId) {
+  const route = ROUTES.find(r=>r.id===routeId);
+  if(!route||route.locked) return;
+  if(route.cost > gs.capital) { addLog('❌','Nicht genug Florin für die Reise!','bad'); return; }
+  gs.capital -= route.cost;
+  gs.activeRoute = routeId;
+  addLog('⚓', `Gereist nach ${route.name} (Kosten: ${route.cost} Florin)`, 'neutral');
+  render();
+}
+
+function unlockRoutes(ids) {
+  ROUTES.forEach(r=>{ if(ids.includes(r.id)) r.locked=false; });
+}
+
+// ==================== UPGRADES ====================
+function buyUpgrade(upId) {
+  const up = UPGRADES.find(u=>u.id===upId);
+  if(!up||up.owned) return;
+  if(up.req && !UPGRADES.find(u=>u.id===up.req)?.owned) { addLog('🔒','Voraussetzung nicht erfüllt!','bad'); return; }
+  if(gs.capital < up.cost) { addLog('❌','Nicht genug Florin!','bad'); return; }
+  gs.capital -= up.cost;
+  up.owned = true;
+  up.effect(gs);
+  addLog('🔨', `Erworben: ${up.name}`, 'good');
+  gs.reputation = Math.min(100, gs.reputation + 5);
+  render();
+}
+
+// ==================== NEXT TURN ====================
+function nextTurn() {
+  // Tax
+  const tax = calcTax();
+  gs.capital = Math.max(0, gs.capital - tax);
+  if(tax>0) addLog('👑', `Steuer gezahlt: ${tax} Florin`, 'bad');
+
+  // Seasonal advance
+  gs.turn++;
+  gs.seasonIdx = (gs.seasonIdx + 1) % 4;
+  if(gs.seasonIdx===0) gs.year++;
+
+  // Price update
+  updatePrices();
+  updateRivals();
+
+  // Route resets to London after travel (optional flavor)
+  if(gs.activeRoute !== 'london' && Math.random()<0.3) {
+    gs.activeRoute='london';
+    addLog('⚓','Rückgekehrt nach London','neutral');
+  }
+
+  // Riot counter
+  if(gs.riotTurns>0) { gs.riotTurns--; if(gs.riotTurns===0) addLog('⚔️','Die Unruhen haben sich gelegt','neutral'); }
+
+  // Trade bonus counter
+  if(gs.tradeBonus>0) {
+    gs.tradeBonus_turns = (gs.tradeBonus_turns||0)+1;
+    if(gs.tradeBonus_turns>=3) { gs.tradeBonus=0; gs.tradeBonus_turns=0; addLog('📜','Handelsbonus ausgelaufen','neutral'); }
+  }
+
+  // Random event
+  const eventRoll = Math.random();
+  let cumProb = 0;
+  for(const ev of EVENTS) {
+    cumProb += ev.prob;
+    if(eventRoll < cumProb) {
+      triggerEvent(ev);
+      break;
+    }
+  }
+
+  // Rival competition: random capital steal if behind
+  if(gs.capital > 100) {
+    rivals.forEach(r=>{
+      if(r.wealth > gs.capital * 1.5 && Math.random()<0.15) {
+        const loss = Math.floor(gs.capital*0.03);
+        gs.capital = Math.max(0, gs.capital - loss);
+        addLog(r.icon, `${r.name} überbietet Euch am Markt. −${loss} Florin Umsatz`, 'bad');
+      }
+    });
+  }
+
+  // Rep natural decay
+  gs.reputation = Math.max(0, gs.reputation - 0.5);
+
+  // Save
+  saveGame();
+  render();
+}
+
+// ==================== EVENTS ====================
+let pendingEvent = null;
+
+function triggerEvent(ev) {
+  pendingEvent = ev;
+  const result = ev.effect(gs);
+  document.getElementById('ep-icon').textContent = ev.icon;
+  document.getElementById('ep-title').textContent = ev.title;
+  document.getElementById('ep-desc').textContent = ev.desc;
+  const eff = document.getElementById('ep-effect');
+  eff.textContent = result.text;
+  eff.className = 'event-effect ' + (result.type||'mixed');
+  document.getElementById('event-popup').classList.add('show');
+  addLog(ev.icon, `EREIGNIS: ${ev.title} – ${result.text}`, 'event');
+}
+
+function dismissEvent() {
+  document.getElementById('event-popup').classList.remove('show');
+  pendingEvent = null;
+}
+
+// ==================== LOG ====================
+const logEntries = [];
+function addLog(icon, text, type) {
+  logEntries.unshift({ icon, text, type, time: new Date().toLocaleTimeString('de',{hour:'2-digit',minute:'2-digit'}) });
+  if(logEntries.length>40) logEntries.pop();
+  renderLog();
+}
+
+function renderLog() {
+  const el = document.getElementById('event-log');
+  el.innerHTML = logEntries.map(e=>`
+    <div class="log-entry ${e.type}">
+      <span class="log-icon">${e.icon}</span>
+      <span>${e.text}</span>
+      <span class="log-time" style="margin-left:auto">${e.time}</span>
+    </div>
+  `).join('');
+}
+
+// ==================== RENDER ====================
+function render() {
+  // Header
+  document.getElementById('header-capital').textContent = gs.capital.toLocaleString('de');
+  document.getElementById('header-rep').textContent = Math.floor(gs.reputation);
+  document.getElementById('rep-bar').style.width = gs.reputation+'%';
+  document.getElementById('header-turn').textContent = 'R '+gs.turn;
+
+  // Turn info
+  const roman = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+  document.getElementById('turn-display').textContent = 'Runde '+(roman[gs.turn-1]||gs.turn);
+  document.getElementById('season-display').textContent = SEASON_ICONS[gs.seasonIdx]+' '+SEASONS[gs.seasonIdx]+' · '+gs.year;
+
+  // Tax display
+  const tax = calcTax();
+  document.getElementById('next-tax-display').textContent = `−${tax} Florin Steuer`;
+
+  // Market
+  const mb = document.getElementById('market-body');
+  mb.innerHTML = GOODS.map(g => {
+    const price = gs.prices[g.id];
+    const buyP = getBuyPrice(g.id);
+    const sellP = getSellPrice(g.id);
+    const trend = gs.priceTrends[g.id]||0;
+    const trendClass = trend>0?'price-up':trend<0?'price-down':'price-neutral';
+    const trendIcon = trend>1?'▲':trend<-1?'▼':'–';
+    const pct = Math.round(((price-g.minP)/(g.maxP-g.minP))*100);
+    const owned = gs.inventory[g.id]||0;
+    return `
+      <tr>
+        <td><span class="good-icon">${g.icon}</span><span class="good-name">${g.name}</span></td>
+        <td class="price-cell">
+          <span class="${trendClass}">${buyP}⚜</span>
+          <div style="font-size:0.65rem;opacity:0.6">Kauf · Verk: ${sellP}⚜</div>
+        </td>
+        <td class="${trendClass} price-trend">${trendIcon} ${trend>0?'+':''}${trend}</td>
+        <td>
+          <div class="price-bar"><span style="width:${pct}%"></span></div>
+          <div style="font-size:0.65rem;opacity:0.5;margin-top:2px">${gs.supply[g.id]||0} Stk</div>
+        </td>
+        <td>
+          <div class="qty-row">
+            <button class="qty-btn" onclick="changeQty('${g.id}',-1)">−</button>
+            <input class="qty-input" id="qty-${g.id}" type="number" value="1" min="1" max="50">
+            <button class="qty-btn" onclick="changeQty('${g.id}',1)">+</button>
+          </div>
+          <div style="font-size:0.65rem;opacity:0.5;margin-top:2px">Lager: ${owned}</div>
+        </td>
+        <td>
+          <button class="buy-btn" onclick="buy('${g.id}')" ${gs.capital<buyP||((GOODS.reduce((s,gg)=>s+(gs.inventory[gg.id]||0),0))>=gs.maxCapacity)?'disabled':''}>Kaufen</button>
+          <button class="sell-btn" onclick="sell('${g.id}')" ${owned===0?'disabled':''}>Verkaufen</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  // Inventory
+  const invPanel = document.getElementById('inventory-panel');
+  const totalInv = GOODS.reduce((s,g)=>s+(gs.inventory[g.id]||0),0);
+  invPanel.innerHTML = GOODS.map(g => {
+    const owned = gs.inventory[g.id]||0;
+    const pct = Math.round((owned/gs.maxCapacity)*100);
+    return `
+      <div class="inv-item">
+        <span class="inv-icon">${g.icon}</span>
+        <div class="inv-details">
+          <div class="inv-name">${g.name}</div>
+          <div class="inv-bar"><span style="width:${pct}%"></span></div>
+        </div>
+        <span class="inv-count">${owned}</span>
+      </div>
+    `;
+  }).join('') + `<div class="capacity-info">Kapazität: ${totalInv}/${gs.maxCapacity}</div>`;
+
+  // Upgrades
+  const upPanel = document.getElementById('upgrades-panel');
+  upPanel.innerHTML = UPGRADES.map(up => {
+    const reqMet = !up.req || UPGRADES.find(u=>u.id===up.req)?.owned;
+    const canAfford = gs.capital >= up.cost;
+    return `
+      <div class="upgrade-card ${up.owned?'owned':''} ${!reqMet?'locked':''}">
+        <div class="upgrade-name">${up.owned?'✅ ':''} ${up.name}</div>
+        <div class="upgrade-desc">${up.desc}</div>
+        ${up.owned?'':`<div class="upgrade-cost">💰 ${up.cost} Florin ${up.req&&!reqMet?'<span style="color:#f0a0a0;font-size:0.7rem"> · Benötigt: '+UPGRADES.find(u=>u.id===up.req)?.name+'</span>':''}</div>`}
+        ${!up.owned?`<button class="upgrade-btn" onclick="buyUpgrade('${up.id}')" ${(!canAfford||!reqMet)?'disabled':''}>Erwerben</button>`:'<div style="font-size:0.7rem;color:#7ec87e;margin-top:4px">In Betrieb</div>'}
+      </div>
+    `;
+  }).join('');
+
+  // Routes
+  const routePanel = document.getElementById('routes-panel');
+  routePanel.innerHTML = ROUTES.map(r => {
+    const canTravel = !r.locked && gs.capital >= r.cost;
+    const isActive = gs.activeRoute === r.id;
+    return `
+      <div class="route-card ${r.locked?'locked':''} ${isActive?'active':''}">
+        <div class="route-name">${isActive?'📍 ':''} ${r.name} ${r.locked?'🔒':''}</div>
+        <div class="route-info">${r.info}</div>
+        <div class="route-bonus">${r.bonus>0?`+${Math.round(r.bonus*100)}% Verkaufspreis`:'Heimatmarkt'}</div>
+        ${!r.locked && r.cost>0?`<div class="route-cost">Reisekosten: ${r.cost} Florin</div>`:''}
+        ${!r.locked && !isActive?`<button class="route-travel-btn" onclick="travelRoute('${r.id}')" ${!canTravel?'disabled':''}>Reisen</button>`:''}
+        ${r.locked?`<div style="font-size:0.65rem;color:#f0a0a0;margin-top:3px">Benötigt: ${UPGRADES.find(u=>u.id===r.req)?.name||r.req}</div>`:''}
+      </div>
+    `;
+  }).join('');
+
+  // Rivals
+  const rivPanel = document.getElementById('rivals-panel');
+  rivPanel.innerHTML = rivals.map(r=>`
+    <div class="rival-item">
+      <span class="rival-icon">${r.icon}</span>
+      <div>
+        <div class="rival-name">${r.name}</div>
+        <div class="rival-rep">Ruf: ${r.rep} · Spezialist: ${r.specialty}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="rival-wealth">${r.wealth.toLocaleString('de')} ⚜</div>
+        <div style="font-size:0.65rem;opacity:0.5;margin-top:1px">${r.wealth>gs.capital?'▲ stärker':'▼ schwächer'}</div>
+      </div>
+    </div>
+  `).join('');
+
+  // Tax panel
+  const taxRate = gs.guildMember?(gs.royalCharter?3:6):8;
+  document.getElementById('tax-panel').innerHTML = `
+    <div style="font-size:0.8rem;color:var(--parchment)">
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(90,58,24,0.3)">
+        <span>Steuersatz</span><span style="color:var(--gold-bright)">${taxRate}%</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(90,58,24,0.3)">
+        <span>Nächste Steuer</span><span style="color:#f0a0a0">${calcTax()} Florin</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(90,58,24,0.3)">
+        <span>Gildenstatus</span><span style="color:${gs.guildMember?'#7ec87e':'#f0a0a0'}">${gs.guildMember?'Mitglied':'Kein Mitglied'}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(90,58,24,0.3)">
+        <span>Königl. Charta</span><span style="color:${gs.royalCharter?'#7ec87e':'#f0a0a0'}">${gs.royalCharter?'Erteilt':'Nicht erteilt'}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:4px 0">
+        <span>Handelsroute</span><span style="color:#a0c0e0">${ROUTES.find(r=>r.id===gs.activeRoute)?.name||'London'}</span>
+      </div>
+      ${gs.riotTurns>0?`<div class="tax-badge">⚔️ Unruhen: Handel eingeschränkt (${gs.riotTurns} Runde${gs.riotTurns>1?'n':''})</div>`:''}
+      ${gs.tradeBonus>0?`<div style="font-size:0.7rem;color:#a0f0a0;margin-top:6px">✨ Handelsbonus aktiv: +${Math.round(gs.tradeBonus*100)}%</div>`:''}
+    </div>
+  `;
+}
+
+function changeQty(goodId, delta) {
+  const el = document.getElementById('qty-'+goodId);
+  if(!el) return;
+  el.value = Math.max(1, Math.min(50, (parseInt(el.value)||1) + delta));
+}
+
+// ==================== SAVE / LOAD ====================
+function saveGame() {
+  try {
+    localStorage.setItem('mte_save', JSON.stringify({ gs, UPGRADES: UPGRADES.map(u=>({id:u.id,owned:u.owned})), rivals, ROUTES: ROUTES.map(r=>({id:r.id,locked:r.locked})), logEntries: logEntries.slice(0,20) }));
+  } catch(e) {}
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem('mte_save');
+    if(!raw) return false;
+    const data = JSON.parse(raw);
+    Object.assign(gs, data.gs);
+    data.UPGRADES.forEach(u => { const found=UPGRADES.find(x=>x.id===u.id); if(found) found.owned=u.owned; });
+    data.ROUTES.forEach(r => { const found=ROUTES.find(x=>x.id===r.id); if(found) found.locked=r.locked; });
+    if(data.rivals) data.rivals.forEach((r,i)=>{ if(rivals[i]) Object.assign(rivals[i],r); });
+    if(data.logEntries) { logEntries.length=0; data.logEntries.forEach(e=>logEntries.push(e)); }
+    return true;
+  } catch(e) { return false; }
+}
+
+// ==================== INIT ====================
+initPrices();
+const loaded = loadGame();
+if(!loaded) {
+  addLog('⚜️','Willkommen in London, ehrenwerter Kaufmann! Beginnt Euren Aufstieg.','event');
+  addLog('📜','Ihr habt 300 Florin Startkapital und ein kleines Lager.','neutral');
+  addLog('💡','Kauft billig, verkauft teuer – und hütet Euch vor der Pest!','neutral');
+} else {
+  addLog('📖','Spielstand geladen. Seid Ihr bereit, Euer Imperium auszubauen?','neutral');
+}
+
+render();
+renderLog();
+
+// Progress bar animation
+setInterval(()=>{
+  const pb = document.getElementById('progress-bar');
+  if(pb) { pb.style.width='0%'; setTimeout(()=>{ pb.style.transition='width 3s linear'; pb.style.width='100%'; },50); }
+}, 10000);
+</script>
+</body>
+</html>

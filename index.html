@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medieval Trade Empire – London 1348</title>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchment: #c8a96e;
+  --parchment-dark: #9e7a42;
+  --parchment-light: #e8d5a3;
+  --ink: #1a0e05;
+  --gold: #c9922a;
+  --gold-bright: #f0c040;
+  --gold-dim: #7a5518;
+  --crimson: #8b1a1a;
+  --bg: #080503;
+  --bg2: #0f0a05;
+  --panel: #14100a;
+  --border: #4a3012;
+  --border-bright: #8a6028;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--parchment-light);
+  font-family: 'IM Fell English', serif;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── NOISE TEXTURE ── */
+body::after {
+  content:'';
+  position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:.6;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index:500;
+  display: flex; align-items:center; justify-content:space-between;
+  padding: 0 40px;
+  height: 60px;
+  background: linear-gradient(180deg, rgba(8,5,3,0.98) 0%, rgba(8,5,3,0.85) 100%);
+  border-bottom: 1px solid rgba(200,150,40,0.2);
+  backdrop-filter: blur(8px);
+}
+
+.nav-logo {
+  font-family: 'UnifrakturMaguntia', cursive;
+  font-size: 1.4rem;
+  color: var(--gold-bright);
+  text-decoration: none;
+  letter-spacing: 1px;
+  text-shadow: 0 0 20px rgba(240,192,64,0.3);
+}
+
+.nav-links {
+  display: flex; gap: 32px; list-style:none;
+}
+
+.nav-links a {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.8rem;
+  color: var(--parchment);
+  text-decoration: none;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  opacity: 0.75;
+  transition: opacity 0.2s, color 0.2s;
+}
+.nav-links a:hover { opacity:1; color: var(--gold-bright); }
+
+.nav-cta {
+  background: linear-gradient(135deg, #3a2008, #5a3010);
+  border: 1px solid var(--gold);
+  color: var(--gold-bright) !important;
+  padding: 6px 18px;
+  border-radius: 3px;
+  opacity: 1 !important;
+  transition: background 0.2s !important;
+}
+.nav-cta:hover { background: linear-gradient(135deg, #5a3010, #7a4018) !important; }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding: 80px 20px 60px;
+}
+
+/* SVG map background */
+#hero-bg {
+  position: absolute; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 40%, rgba(120,80,20,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(60,20,10,0.2) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 80% 20%, rgba(40,60,20,0.1) 0%, transparent 60%);
+}
+
+/* Animated candle-flicker vignette */
+@keyframes flicker { 0%,100%{opacity:.85} 33%{opacity:.9} 66%{opacity:.8} }
+#hero-vignette {
+  position:absolute; inset:0; z-index:1;
+  background: radial-gradient(ellipse 90% 80% at 50% 50%, transparent 30%, rgba(5,3,1,0.7) 80%, rgba(5,3,1,0.97) 100%);
+  animation: flicker 6s ease-in-out infinite;
+}
+
+/* Decorative SVG border */
+.hero-ornament {
+  position:absolute; z-index:2;
+  color: var(--gold-dim);
+  font-size: 3rem;
+  opacity: 0.15;
+}
+.hero-ornament.tl { top:80px; left:40px; transform:rotate(-15deg); }
+.hero-ornament.tr { top:80px; right:40px; transform:rotate(15deg); }
+.hero-ornament.bl { bottom:60px; left:40px; transform:rotate(15deg); }
+.hero-ornament.br { bottom:60px; right:40px; transform:rotate(-15deg); }
+
+.hero-content { position:relative; z-index:3; max-width:800px; }
+
+.hero-eyebrow {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.85rem;
+  letter-spacing: 4px;
+  color: var(--gold);
+  opacity: 0.8;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  animation: fadeUp 1s ease 0.2s both;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(20px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+.hero-title {
+  font-family: 'UnifrakturMaguntia', cursive;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  color: var(--gold-bright);
+  text-shadow:
+    0 0 40px rgba(240,192,64,0.35),
+    0 0 80px rgba(200,150,30,0.15);
+  line-height: 1.05;
+  margin-bottom: 8px;
+  animation: fadeUp 1s ease 0.4s both;
+  letter-spacing: 3px;
+}
+
+.hero-sub {
+  font-family: 'Cinzel', serif;
+  font-size: 1.05rem;
+  color: var(--parchment);
+  opacity: 0.65;
+  letter-spacing: 3px;
+  margin-bottom: 32px;
+  animation: fadeUp 1s ease 0.6s both;
+}
+
+.hero-divider {
+  display: flex; align-items:center; gap:16px;
+  justify-content: center;
+  margin-bottom: 32px;
+  animation: fadeUp 1s ease 0.7s both;
+}
+.hero-divider span { color: var(--gold-dim); font-size:1.4rem; opacity:0.5; }
+.hero-divider hr { border:none; border-top:1px solid var(--border-bright); width:120px; opacity:0.4; }
+
+.hero-desc {
+  font-size: 1.05rem;
+  font-style: italic;
+  line-height: 1.9;
+  color: var(--parchment-light);
+  opacity: 0.85;
+  max-width: 600px;
+  margin: 0 auto 40px;
+  animation: fadeUp 1s ease 0.8s both;
+}
+
+.hero-buttons {
+  display: flex; gap:16px; justify-content:center; flex-wrap:wrap;
+  animation: fadeUp 1s ease 1s both;
+}
+
+.btn-primary {
+  display: inline-flex; align-items:center; gap:10px;
+  background: linear-gradient(135deg, #3a2008, #5a3010, #7a4018);
+  border: 2px solid var(--gold);
+  color: var(--gold-bright);
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 14px 36px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none;
+  letter-spacing: 1.5px;
+  box-shadow: 0 0 30px rgba(200,150,40,0.12), inset 0 1px 0 rgba(255,255,255,0.08);
+  transition: all 0.25s;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 40px rgba(200,150,40,0.25), inset 0 1px 0 rgba(255,255,255,0.1);
+  background: linear-gradient(135deg, #5a3010, #7a4018, #9a5020);
+}
+
+.btn-secondary {
+  display: inline-flex; align-items:center; gap:10px;
+  background: transparent;
+  border: 1px solid var(--border-bright);
+  color: var(--parchment);
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.9rem;
+  padding: 13px 28px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none;
+  letter-spacing: 1.5px;
+  transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--gold); color: var(--gold-bright); background: rgba(200,150,40,0.05); }
+
+.hero-scroll {
+  position:absolute; bottom:30px; left:50%; transform:translateX(-50%);
+  z-index:3;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  animation: fadeUp 1s ease 1.4s both;
+}
+@keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)} }
+.hero-scroll span { color:var(--gold); font-size:1.2rem; animation:bounce 2s ease infinite; opacity:0.4; }
+.hero-scroll p { font-family:'IM Fell English SC',serif; font-size:0.65rem; letter-spacing:2px; opacity:0.3; text-transform:uppercase; }
+
+/* ── SECTION STYLES ── */
+section { padding: 100px 40px; }
+
+.section-label {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.72rem;
+  letter-spacing: 4px;
+  color: var(--gold);
+  opacity: 0.7;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  display:flex; align-items:center; gap:12px;
+}
+.section-label::before, .section-label::after {
+  content:''; flex:1; max-width:60px;
+  border-top:1px solid var(--border-bright); opacity:0.5;
+}
+
+.section-title {
+  font-family: 'UnifrakturMaguntia', cursive;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  color: var(--gold-bright);
+  text-shadow: 0 0 20px rgba(240,192,64,0.2);
+  margin-bottom: 16px;
+  line-height: 1.1;
+}
+
+.section-body {
+  font-size: 1rem;
+  line-height: 1.9;
+  color: var(--parchment);
+  opacity: 0.8;
+  max-width: 640px;
+  font-style: italic;
+}
+
+/* ── FEATURES GRID ── */
+#features { background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 50%, var(--bg) 100%); }
+
+.features-header { text-align:center; margin-bottom:60px; }
+.features-header .section-label { justify-content:center; }
+.features-header .section-body { margin:0 auto; text-align:center; }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.feature-card {
+  background: linear-gradient(135deg, #14100a, #0e0a06);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+.feature-card::before {
+  content:''; position:absolute; inset:0;
+  background: repeating-linear-gradient(45deg, transparent, transparent 50px, rgba(200,150,40,0.01) 50px, rgba(200,150,40,0.01) 51px);
+}
+.feature-card:hover { border-color: var(--border-bright); transform: translateY(-3px); }
+.feature-card:hover .fc-icon { transform: scale(1.1); }
+
+.fc-icon { font-size: 2.5rem; margin-bottom: 16px; display:block; transition: transform 0.3s; }
+.fc-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1rem;
+  color: var(--gold-bright);
+  font-weight: 600;
+  margin-bottom: 10px;
+  letter-spacing: 0.5px;
+}
+.fc-desc { font-size:0.88rem; line-height:1.8; color:var(--parchment); opacity:0.7; font-style:italic; }
+
+/* ── RIVALS SECTION ── */
+#rivals { background: var(--bg2); }
+
+.rivals-header { max-width:1200px; margin:0 auto 60px; }
+
+.rivals-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media(max-width:900px) { .rivals-grid { grid-template-columns:1fr; } }
+
+.rival-card {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #14100a, #0e0a06);
+  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  text-decoration: none;
+  display: block;
+  position: relative;
+}
+.rival-card:hover {
+  border-color: var(--gold-dim);
+  transform: translateY(-5px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+
+.rival-card-img {
+  width: 100%; aspect-ratio: 16/9;
+  position: relative; overflow: hidden;
+}
+
+.rival-portrait {
+  width:100%; height:100%;
+  display:flex; align-items:center; justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+
+/* Individual portrait backgrounds */
+.rival-card:nth-child(1) .rival-portrait {
+  background: radial-gradient(ellipse at 50% 30%, #2a1a08 0%, #120a04 60%, #080503 100%);
+}
+.rival-card:nth-child(2) .rival-portrait {
+  background: radial-gradient(ellipse at 50% 30%, #1a1a28 0%, #0a0a14 60%, #050508 100%);
+}
+.rival-card:nth-child(3) .rival-portrait {
+  background: radial-gradient(ellipse at 50% 30%, #1a1208 0%, #0a0804 60%, #050402 100%);
+}
+
+.rival-portrait-icon {
+  font-size: 6rem;
+  filter: drop-shadow(0 4px 20px rgba(0,0,0,0.8));
+  z-index:2;
+  position:relative;
+}
+
+.rival-portrait::before {
+  content:'';
+  position:absolute; inset:0; z-index:1;
+  background: radial-gradient(circle at 50% 100%, rgba(0,0,0,0.8) 0%, transparent 70%);
+}
+
+/* Decorative medieval frame overlay */
+.rival-portrait::after {
+  content:'';
+  position:absolute; inset:0; z-index:3;
+  border-bottom: 2px solid var(--border);
+  background: linear-gradient(180deg, transparent 60%, rgba(14,10,6,0.9) 100%);
+}
+
+.rival-card-body { padding: 22px; }
+
+.rival-title-badge {
+  display: inline-block;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.7;
+  margin-bottom: 6px;
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 2px;
+}
+
+.rival-name {
+  font-family: 'UnifrakturMaguntia', cursive;
+  font-size: 1.7rem;
+  color: var(--gold-bright);
+  margin-bottom: 6px;
+  line-height: 1.1;
+}
+
+.rival-tagline {
+  font-style: italic;
+  font-size: 0.85rem;
+  color: var(--parchment);
+  opacity: 0.65;
+  margin-bottom: 14px;
+  line-height: 1.6;
+}
+
+.rival-stats {
+  display: flex; gap:16px; margin-bottom:16px;
+}
+.rstat {
+  text-align:center;
+}
+.rstat-val {
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem;
+  color: var(--gold-bright);
+  font-weight: 700;
+  display:block;
+}
+.rstat-lbl {
+  font-size:0.65rem;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  opacity:0.45;
+  font-family:'IM Fell English SC',serif;
+}
+
+.rival-card-link {
+  display: inline-flex; align-items:center; gap:6px;
+  font-family: 'IM Fell English SC', serif;
+  font-size:0.75rem;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color: var(--gold);
+  opacity:0.7;
+  transition: opacity 0.2s;
+}
+.rival-card:hover .rival-card-link { opacity:1; }
+
+/* ── HOW TO PLAY ── */
+#howto { background: var(--bg); }
+.howto-inner { max-width:1100px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; }
+@media(max-width:768px) { .howto-inner { grid-template-columns:1fr; gap:40px; } }
+
+.howto-left .section-body { margin-top:16px; }
+
+.steps { margin-top:32px; display:flex; flex-direction:column; gap:0; }
+.step {
+  display:flex; gap:20px; align-items:flex-start;
+  padding:20px 0;
+  border-bottom:1px solid rgba(74,48,18,0.3);
+  position:relative;
+}
+.step:last-child { border-bottom:none; }
+
+.step-num {
+  flex-shrink:0;
+  width:36px; height:36px;
+  background: linear-gradient(135deg, #3a2008, #5a3010);
+  border: 1px solid var(--gold-dim);
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Cinzel',serif;
+  font-size:0.85rem;
+  color: var(--gold-bright);
+  font-weight:700;
+  margin-top:2px;
+}
+
+.step-title {
+  font-family: 'Cinzel', serif;
+  font-size:0.95rem;
+  font-weight:600;
+  color:var(--gold-bright);
+  margin-bottom:5px;
+  letter-spacing:0.3px;
+}
+.step-desc { font-size:0.85rem; line-height:1.8; color:var(--parchment); opacity:0.7; font-style:italic; }
+
+.howto-right { position:sticky; top:100px; }
+
+.info-box {
+  background: linear-gradient(135deg, #14100a, #0e0a06);
+  border: 1px solid var(--border);
+  border-radius:6px;
+  overflow:hidden;
+  margin-bottom:16px;
+}
+.info-box-header {
+  background: linear-gradient(90deg, #2a1a0e, #1a120a);
+  border-bottom:1px solid var(--border);
+  padding:10px 16px;
+  display:flex; align-items:center; gap:8px;
+}
+.info-box-header span { font-family:'IM Fell English SC',serif; color:var(--gold-bright); font-size:0.82rem; letter-spacing:1px; }
+.info-box-body { padding:16px; }
+
+.tip-item {
+  display:flex; gap:10px; align-items:flex-start;
+  padding:8px 0;
+  border-bottom:1px solid rgba(74,48,18,0.25);
+  font-size:0.82rem; line-height:1.7;
+  color:var(--parchment); opacity:0.8;
+}
+.tip-item:last-child { border-bottom:none; }
+.tip-item .tip-icon { flex-shrink:0; font-size:1rem; margin-top:1px; }
+
+/* ── GOODS TABLE ── */
+#goods { background:var(--bg2); }
+.goods-inner { max-width:1100px; margin:0 auto; }
+.goods-header { margin-bottom:50px; }
+
+.goods-table-wrap { overflow-x:auto; }
+.goods-table {
+  width:100%; border-collapse:collapse;
+  font-size:0.88rem;
+}
+.goods-table thead tr {
+  border-bottom:2px solid var(--border-bright);
+}
+.goods-table th {
+  font-family:'Cinzel',serif;
+  font-size:0.72rem;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--gold);
+  padding:12px 16px;
+  text-align:left;
+  opacity:0.8;
+}
+.goods-table td {
+  padding:14px 16px;
+  border-bottom:1px solid rgba(74,48,18,0.25);
+  vertical-align:middle;
+  line-height:1.5;
+}
+.goods-table tr:hover td { background:rgba(200,150,40,0.03); }
+.goods-table .g-name { font-weight:bold; color:var(--parchment-light); display:flex; align-items:center; gap:8px; }
+.goods-table .g-icon { font-size:1.3rem; }
+.goods-table .g-price { color:var(--gold-bright); font-family:'Cinzel',serif; font-weight:600; }
+.goods-table .g-vol { font-style:italic; opacity:0.6; }
+.goods-table .g-tip { font-style:italic; opacity:0.65; color:var(--parchment); font-size:0.8rem; }
+
+.vol-bar {
+  display:inline-block; width:60px; height:5px;
+  background:rgba(255,255,255,0.08); border-radius:3px; overflow:hidden;
+  vertical-align:middle; margin-right:6px;
+}
+.vol-bar span { display:block; height:100%; background:linear-gradient(90deg,var(--gold),var(--gold-bright)); border-radius:3px; }
+
+/* ── UPGRADES SECTION ── */
+#upgrades { background:var(--bg); }
+.upgrades-inner { max-width:1100px; margin:0 auto; }
+.upgrades-header { margin-bottom:50px; }
+
+.upgrades-timeline {
+  position:relative;
+  padding-left:48px;
+}
+.upgrades-timeline::before {
+  content:'';
+  position:absolute; left:16px; top:0; bottom:0;
+  width:2px;
+  background: linear-gradient(180deg, var(--border-bright), var(--border), transparent);
+  opacity:0.4;
+}
+
+.ut-item {
+  position:relative;
+  margin-bottom:32px;
+  background: linear-gradient(135deg, #14100a, #0e0a06);
+  border:1px solid var(--border);
+  border-radius:5px;
+  padding:22px 24px;
+  transition: border-color 0.3s;
+}
+.ut-item:hover { border-color:var(--border-bright); }
+
+.ut-item::before {
+  content:'';
+  position:absolute; left:-39px; top:22px;
+  width:14px; height:14px;
+  background: var(--gold-dim);
+  border-radius:50%;
+  border:2px solid var(--bg2);
+  box-shadow:0 0 10px rgba(200,150,40,0.3);
+}
+
+.ut-header { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+.ut-icon { font-size:1.6rem; }
+.ut-name {
+  font-family:'Cinzel',serif;
+  font-size:1rem;
+  color:var(--gold-bright);
+  font-weight:600;
+}
+.ut-cost {
+  margin-left:auto;
+  font-family:'IM Fell English SC',serif;
+  font-size:0.82rem;
+  color:var(--gold);
+  background:rgba(200,150,40,0.08);
+  border:1px solid var(--border);
+  padding:3px 10px; border-radius:20px;
+}
+.ut-desc { font-size:0.88rem; line-height:1.8; color:var(--parchment); opacity:0.7; font-style:italic; }
+.ut-req { font-size:0.75rem; color:var(--parchment); opacity:0.4; margin-top:6px; font-style:italic; }
+
+/* ── EVENTS SECTION ── */
+#events { background:var(--bg2); }
+.events-inner { max-width:1100px; margin:0 auto; }
+.events-header { margin-bottom:50px; }
+
+.events-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap:16px;
+}
+
+.ev-card {
+  background: linear-gradient(135deg, #14100a, #0e0a06);
+  border:1px solid var(--border);
+  border-radius:5px;
+  padding:20px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.ev-card:hover { border-color:var(--border-bright); transform:translateY(-2px); }
+
+.ev-card.bad { border-color:rgba(139,26,26,0.4); }
+.ev-card.bad:hover { border-color:rgba(139,26,26,0.7); }
+.ev-card.good { border-color:rgba(30,74,42,0.4); }
+.ev-card.good:hover { border-color:rgba(30,74,42,0.7); }
+
+.ev-icon { font-size:2.2rem; display:block; margin-bottom:10px; }
+.ev-name {
+  font-family:'Cinzel',serif;
+  font-size:0.9rem;
+  font-weight:600;
+  color:var(--gold-bright);
+  margin-bottom:6px;
+}
+.ev-desc { font-size:0.8rem; line-height:1.7; color:var(--parchment); opacity:0.65; font-style:italic; margin-bottom:10px; }
+.ev-type {
+  font-size:0.7rem; letter-spacing:1.5px; text-transform:uppercase;
+  font-family:'IM Fell English SC',serif;
+  padding:2px 8px; border-radius:2px;
+  display:inline-block;
+}
+.ev-type.neg { background:rgba(139,26,26,0.2); color:#f0a0a0; border:1px solid rgba(139,26,26,0.3); }
+.ev-type.pos { background:rgba(30,74,42,0.2); color:#a0f0a0; border:1px solid rgba(30,74,42,0.3); }
+.ev-type.mix { background:rgba(90,58,24,0.2); color:var(--gold-bright); border:1px solid rgba(90,58,24,0.3); }
+
+/* ── DOWNLOAD ── */
+#download { background:var(--bg); text-align:center; padding:100px 40px; }
+
+.download-inner {
+  max-width:600px;
+  margin:0 auto;
+  background: linear-gradient(135deg, #14100a, #0e0a06);
+  border:2px solid var(--gold-dim);
+  border-radius:8px;
+  padding:60px 40px;
+  position:relative;
+  overflow:hidden;
+}
+
+.download-inner::before {
+  content:'';
+  position:absolute;
+  inset:-1px;
+  border-radius:9px;
+  background: linear-gradient(135deg, transparent, rgba(240,192,64,0.05), transparent);
+  pointer-events:none;
+}
+
+.download-seal {
+  font-size:4rem;
+  display:block;
+  margin-bottom:16px;
+  animation: goldShimmer 3s ease-in-out infinite;
+}
+@keyframes goldShimmer { 0%,100%{filter:brightness(1)} 50%{filter:brightness(1.3) drop-shadow(0 0 8px rgba(240,192,64,0.5))} }
+
+.download-title {
+  font-family:'UnifrakturMaguntia',cursive;
+  font-size:2.5rem;
+  color:var(--gold-bright);
+  margin-bottom:12px;
+  text-shadow:0 0 20px rgba(240,192,64,0.3);
+}
+
+.download-text {
+  font-style:italic;
+  color:var(--parchment);
+  opacity:0.7;
+  line-height:1.8;
+  margin-bottom:32px;
+  font-size:0.95rem;
+}
+
+.download-specs {
+  display:flex; gap:24px; justify-content:center;
+  margin-bottom:36px;
+}
+.dspec {
+  text-align:center;
+}
+.dspec-val {
+  font-family:'Cinzel',serif;
+  font-size:1.2rem;
+  color:var(--gold-bright);
+  font-weight:700;
+  display:block;
+}
+.dspec-lbl {
+  font-size:0.65rem;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  opacity:0.45;
+  font-family:'IM Fell English SC',serif;
+}
+
+/* ── FOOTER ── */
+footer {
+  background: linear-gradient(180deg, var(--bg2) 0%, #040302 100%);
+  border-top:1px solid var(--border);
+  padding:40px;
+  text-align:center;
+}
+.footer-logo {
+  font-family:'UnifrakturMaguntia',cursive;
+  font-size:1.6rem;
+  color:var(--gold-dim);
+  margin-bottom:12px;
+}
+.footer-links { display:flex; gap:24px; justify-content:center; flex-wrap:wrap; margin-bottom:16px; }
+.footer-links a {
+  font-family:'IM Fell English SC',serif;
+  font-size:0.72rem; letter-spacing:1.5px;
+  color:var(--parchment); opacity:0.4;
+  text-decoration:none; text-transform:uppercase;
+  transition: opacity 0.2s;
+}
+.footer-links a:hover { opacity:0.8; }
+.footer-copy {
+  font-size:0.72rem; opacity:0.25; font-style:italic;
+}
+
+/* ── SCROLL ANIMATIONS ── */
+.reveal { opacity:0; transform:translateY(30px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay:0.1s; }
+.reveal-delay-2 { transition-delay:0.2s; }
+.reveal-delay-3 { transition-delay:0.3s; }
+.reveal-delay-4 { transition-delay:0.4s; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px) {
+  nav { padding:0 20px; }
+  .nav-links { display:none; }
+  section { padding:70px 20px; }
+  .features-grid { grid-template-columns:1fr; }
+  .rivals-grid { grid-template-columns:1fr; }
+  .download-specs { flex-wrap:wrap; gap:16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="#" class="nav-logo">⚜ M.T.E.</a>
+  <ul class="nav-links">
+    <li><a href="#features">Systeme</a></li>
+    <li><a href="#rivals">Rivalen</a></li>
+    <li><a href="#howto">Anleitung</a></li>
+    <li><a href="#goods">Waren</a></li>
+    <li><a href="#events">Ereignisse</a></li>
+    <li><a href="#download" class="nav-cta">⬇ Download</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div id="hero-bg"></div>
+  <div id="hero-vignette"></div>
+  <span class="hero-ornament tl">⚜</span>
+  <span class="hero-ornament tr">⚜</span>
+  <span class="hero-ornament bl">✦</span>
+  <span class="hero-ornament br">✦</span>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">London · Anno Domini 1348</p>
+    <h1 class="hero-title">Medieval<br>Trade Empire</h1>
+    <p class="hero-sub">A Game of Gold, Honour &amp; Survival</p>
+
+    <div class="hero-divider">
+      <hr><span>⚜</span><hr>
+    </div>
+
+    <p class="hero-desc">
+      Ihr beginnt als einfacher Tuchhändler mit 300 Florin und einem kleinen Lager in London. 
+      Meistert schwankende Märkte, trotzt der Pest, bezwingt Eure Rivalen und errichtet 
+      ein Handelsimperium, das selbst den König beeindruckt.
+    </p>
+
+    <div class="hero-buttons">
+      <a href="medieval_trade_empire.html" class="btn-primary" download>
+        ⬇ &nbsp;Spiel herunterladen
+      </a>
+      <a href="#howto" class="btn-secondary">
+        📜 &nbsp;Anleitung lesen
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <span>↓</span>
+    <p>Scroll</p>
+  </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section id="features">
+  <div class="features-header reveal">
+    <p class="section-label">Die Systeme</p>
+    <h2 class="section-title">Was Euch erwartet</h2>
+    <p class="section-body">Ein vollständiges Handelsstrategie-Spiel im Browser – ohne Installation, ohne Registrierung. Alles läuft lokal auf Eurem Gerät.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card reveal reveal-delay-1">
+      <span class="fc-icon">📈</span>
+      <div class="fc-title">Dynamischer Markt</div>
+      <p class="fc-desc">Acht Waren mit saisonalen Preisschwankungen, Angebots- und Nachfragemechanismen sowie historischen Handelsrouten von London bis Venedig.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <span class="fc-icon">⚓</span>
+      <div class="fc-title">Handelsrouten</div>
+      <p class="fc-desc">Sechs Routen von London bis Venedig. Je weiter die Route, desto höher der Gewinn – und die Reisekosten. Das eigene Handelsschiff öffnet Seefahrt.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-3">
+      <span class="fc-icon">🔨</span>
+      <div class="fc-title">Upgrade-System</div>
+      <p class="fc-desc">Investiert Florin in Lagerhäuser, Werkstätten, Schiffe und die Königliche Charta. Jedes Upgrade verändert Eure Handelsstrategie grundlegend.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-4">
+      <span class="fc-icon">⚔️</span>
+      <div class="fc-title">Rivalen & Konkurrenz</div>
+      <p class="fc-desc">Drei mächtige Kaufleute kämpfen um Marktanteile. Sie werden reicher, wenn Ihr schläft, und beeinflussen aktiv Eure Einnahmen.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-1">
+      <span class="fc-icon">☠️</span>
+      <div class="fc-title">Zufalls-Ereignisse</div>
+      <p class="fc-desc">Zehn historische Ereignisse – von der Schwarzen Pest bis zum Königlichen Besuch. Jede Runde birgt Risiken und Chancen.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-2">
+      <span class="fc-icon">💾</span>
+      <div class="fc-title">JSON-Speichersystem</div>
+      <p class="fc-desc">Speichert Euren Fortschritt als persönliche JSON-Datei, benannt nach Eurem Kaufmann. Mehrere Spielstände nebeneinander möglich.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── RIVALS ── -->
+<section id="rivals">
+  <div class="rivals-header reveal">
+    <p class="section-label">Eure Feinde</p>
+    <h2 class="section-title">Die Rivalen Londons</h2>
+    <p class="section-body">Drei mächtige Kaufleute konkurrieren mit Euch um Ruhm, Reichtum und Einfluss in der City of London. Kennt Eure Feinde.</p>
+  </div>
+
+  <div class="rivals-grid">
+
+    <!-- Rival 1 -->
+    <a href="rival_heinrich.html" class="rival-card reveal reveal-delay-1">
+      <div class="rival-card-img">
+        <div class="rival-portrait">
+          <span class="rival-portrait-icon">🎩</span>
+        </div>
+      </div>
+      <div class="rival-card-body">
+        <span class="rival-title-badge">⚔ Rivale I · Händler</span>
+        <div class="rival-name">Heinrich der Reiche</div>
+        <p class="rival-tagline">„Gold kauft alles – sogar den König." Der gefährlichste Händler Londons.</p>
+        <div class="rival-stats">
+          <div class="rstat">
+            <span class="rstat-val">600⚜</span>
+            <span class="rstat-lbl">Startkapital</span>
+          </div>
+          <div class="rstat">
+            <span class="rstat-val">35</span>
+            <span class="rstat-lbl">Ruf</span>
+          </div>
+          <div class="rstat">
+            <span class="rstat-val">✨</span>
+            <span class="rstat-lbl">Spezialist</span>
+          </div>
+        </div>
+        <span class="rival-card-link">Mehr erfahren →</span>
+      </div>
+    </a>
+
+    <!-- Rival 2 -->
+    <a href="rival_margarethe.html" class="rival-card reveal reveal-delay-2">
+      <div class="rival-card-img">
+        <div class="rival-portrait">
+          <span class="rival-portrait-icon">👸</span>
+        </div>
+      </div>
+      <div class="rival-card-body">
+        <span class="rival-title-badge">⚔ Rivale II · Gildemeisterin</span>
+        <div class="rival-name">Margarethe von Guild</div>
+        <p class="rival-tagline">„Wer die Gilde kontrolliert, kontrolliert London." Ihr Netz reicht weit.</p>
+        <div class="rival-stats">
+          <div class="rstat">
+            <span class="rstat-val">400⚜</span>
+            <span class="rstat-lbl">Startkapital</span>
+          </div>
+          <div class="rstat">
+            <span class="rstat-val">55</span>
+            <span class="rstat-lbl">Ruf</span>
+          </div>
+          <div class="rstat">
+            <span class="rstat-val">🫙</span>
+            <span class="rstat-lbl">Spezialist</span>
+          </div>
+        </div>
+        <span class="rival-card-link">Mehr erfahren →</span>
+      </div>
+    </a>
+
+    <!-- Rival 3 -->
+    <a href="rival_thomas.html" class="rival-card reveal reveal-delay-3">
+      <div class="rival-card-img">
+        <div class="rival-portrait">
+          <span class="rival-portrait-icon">🧔</span>
+        </div>
+      </div>
+      <div class="rival-card-body">
+        <span class="rival-title-badge">⚔ Rivale III · Tuchhändler</span>
+        <div class="rival-name">Thomas le Drapier</div>
+        <p class="rival-tagline">„Wer früh aufsteht, kauft die beste Wolle." Ein zäher alter Hase.</p>
+        <div class="rival-stats">
+          <div class="rstat">
+            <span class="rstat-val">250⚜</span>
+            <span class="rstat-lbl">Startkapital</span>
+          </div>
+          <div class="rstat">
+            <span class="rstat-val">25</span>
+            <span class="rstat-lbl">Ruf</span>
+          </div>
+          <div class="rstat">
+            <span class="rstat-val">🐑</span>
+            <span class="rstat-lbl">Spezialist</span>
+          </div>
+        </div>
+        <span class="rival-card-link">Mehr erfahren →</span>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- ── HOW TO PLAY ── -->
+<section id="howto">
+  <div class="howto-inner">
+    <div class="howto-left">
+      <div class="reveal">
+        <p class="section-label">Anleitung</p>
+        <h2 class="section-title">So spielt Ihr</h2>
+        <p class="section-body">Medieval Trade Empire ist ein rundenbasiertes Strategiespiel. Jede Runde entspricht einer Jahreszeit. Nach 4 Runden endet ein Jahr – und London verändert sich.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step reveal reveal-delay-1">
+          <div class="step-num">1</div>
+          <div>
+            <div class="step-title">Kaufmann benennen</div>
+            <p class="step-desc">Beim Start werdet Ihr nach Eurem Namen gefragt. Dieser ziert alle Handelsdokumente und gibt Eurer Spielstand-Datei ihren Namen.</p>
+          </div>
+        </div>
+        <div class="step reveal reveal-delay-2">
+          <div class="step-num">2</div>
+          <div>
+            <div class="step-title">Waren kaufen & verkaufen</div>
+            <p class="step-desc">Kauft günstig auf dem Londoner Markt und verkauft teurer auf fernen Routen. Beobachtet Preistrendpfeile: ▲ bedeutet steigende Preise.</p>
+          </div>
+        </div>
+        <div class="step reveal reveal-delay-3">
+          <div class="step-num">3</div>
+          <div>
+            <div class="step-title">Handelsrouten bereisen</div>
+            <p class="step-desc">Reist nach Oxford (+10%), Bristol (+15%), Flandern (+30%) oder Venedig (+45%). Fernrouten erfordern ein Schiff und kosten Reisegeld.</p>
+          </div>
+        </div>
+        <div class="step reveal reveal-delay-4">
+          <div class="step-num">4</div>
+          <div>
+            <div class="step-title">In Upgrades investieren</div>
+            <p class="step-desc">Ein größeres Lager, eine Werkstatt oder ein Handelsschiff verändern Eure Möglichkeiten grundlegend. Plant Eure Investitionen sorgfältig.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">5</div>
+          <div>
+            <div class="step-title">Nächste Runde – Ereignis!</div>
+            <p class="step-desc">Jede Runde endet mit Steuerabzug und einem möglichen Ereignis. Pest, Feuer oder Königsbesuch – London ist unberechenbar.</p>
+          </div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">6</div>
+          <div>
+            <div class="step-title">Spielstand sichern</div>
+            <p class="step-desc">Drückt „Speichern als JSON" um Eure Partie als Datei zu sichern. Beim nächsten Spielstart ladet Ihr die Datei einfach wieder.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="howto-right">
+      <div class="info-box reveal">
+        <div class="info-box-header">
+          <span>💡 Profi-Tipps</span>
+        </div>
+        <div class="info-box-body">
+          <div class="tip-item"><span class="tip-icon">⚜️</span><span>Tritt früh der Gilde bei – niedrigere Steuern und +20 Ruf lohnen sich langfristig erheblich.</span></div>
+          <div class="tip-item"><span class="tip-icon">🐑</span><span>Im Frühling sind Wollpreise am günstigsten (Schurzeit). Kauft Vorräte vor dem Sommer.</span></div>
+          <div class="tip-item"><span class="tip-icon">🍷</span><span>Wein ist im Winter besonders gefragt. Lagert Euren Bestand für die kalten Monate.</span></div>
+          <div class="tip-item"><span class="tip-icon">☠️</span><span>Haltet immer mindestens 200 Florin Reserve – die Pest kann Euch 15% Kapital kosten.</span></div>
+          <div class="tip-item"><span class="tip-icon">⚓</span><span>Reist nach Flandern für Textilien – dort bringt Wolle und Leinen 30% mehr als in London.</span></div>
+          <div class="tip-item"><span class="tip-icon">🔨</span><span>Die Werkstatt lohnt sich erst nach dem großen Lagerhaus – immer erst Kapazität aufbauen.</span></div>
+        </div>
+      </div>
+
+      <div class="info-box reveal">
+        <div class="info-box-header">
+          <span>⚖ Ruf-System</span>
+        </div>
+        <div class="info-box-body">
+          <div class="tip-item"><span class="tip-icon">📈</span><span>Jeder Handel erhöht Euren Ruf leicht. Upgrades bringen +5 Ruf. Gildenmitgliedschaft sogar +20.</span></div>
+          <div class="tip-item"><span class="tip-icon">👑</span><span>Ab Ruf 50 werdet Ihr beim Königsbesuch belohnt – bis zu 300 Florin extra!</span></div>
+          <div class="tip-item"><span class="tip-icon">⚔️</span><span>Unruhen und Pest kosten Ruf. Ohne Gilde sinkt Euer Ruf jede Runde leicht.</span></div>
+        </div>
+      </div>
+
+      <div class="info-box reveal">
+        <div class="info-box-header">
+          <span>💰 Steuer-Übersicht</span>
+        </div>
+        <div class="info-box-body">
+          <div class="tip-item"><span class="tip-icon">👑</span><span><strong style="color:var(--gold-bright)">8%</strong> – Normalsatz ohne Gilde</span></div>
+          <div class="tip-item"><span class="tip-icon">⚜️</span><span><strong style="color:var(--gold-bright)">6%</strong> – Mit Gildenmitgliedschaft</span></div>
+          <div class="tip-item"><span class="tip-icon">📜</span><span><strong style="color:var(--gold-bright)">3%</strong> – Mit Königlicher Charta</span></div>
+          <div class="tip-item"><span class="tip-icon">ℹ️</span><span>Steuern werden nur auf 10% des Kapitals je Runde berechnet – nicht das Gesamtkapital.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── GOODS ── -->
+<section id="goods">
+  <div class="goods-inner">
+    <div class="goods-header reveal">
+      <p class="section-label">Warenverzeichnis</p>
+      <h2 class="section-title">Die acht Handelswaren</h2>
+      <p class="section-body">Jede Ware hat eigene Preisschwankungen, Saisoneigenschaften und Handelsbesonderheiten. Kennt die Märkte.</p>
+    </div>
+    <div class="goods-table-wrap reveal">
+      <table class="goods-table">
+        <thead>
+          <tr>
+            <th>Ware</th>
+            <th>Basispreis</th>
+            <th>Preisspanne</th>
+            <th>Volatilität</th>
+            <th>Beste Saison</th>
+            <th>Handels-Tipp</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="g-name"><span class="g-icon">🐑</span>Wolle</span></td>
+            <td class="g-price">12 ⚜</td>
+            <td>6 – 25 ⚜</td>
+            <td><div class="vol-bar"><span style="width:38%"></span></div><span class="g-vol">Mittel</span></td>
+            <td>🌸 Frühling</td>
+            <td class="g-tip">Günstig im Frühling kaufen, in Flandern verkaufen. Werkstatt-Bonus +15%.</td>
+          </tr>
+          <tr>
+            <td><span class="g-name"><span class="g-icon">🌿</span>Leinen</span></td>
+            <td class="g-price">18 ⚜</td>
+            <td>10 – 35 ⚜</td>
+            <td><div class="vol-bar"><span style="width:30%"></span></div><span class="g-vol">Niedrig</span></td>
+            <td>☀️ Sommer</td>
+            <td class="g-tip">Stabiler Alltagshandel. Mit Werkstatt-Upgrade +15% Verkaufspreis erzielbar.</td>
+          </tr>
+          <tr>
+            <td><span class="g-name"><span class="g-icon">✨</span>Seide</span></td>
+            <td class="g-price">55 ⚜</td>
+            <td>30 – 120 ⚜</td>
+            <td><div class="vol-bar"><span style="width:80%"></span></div><span class="g-vol">Sehr hoch</span></td>
+            <td>🍂 Herbst</td>
+            <td class="g-tip">Hochriskant, hochprofitabel. In Venedig kaufen, in London verkaufen.</td>
+          </tr>
+          <tr>
+            <td><span class="g-name"><span class="g-icon">🎨</span>Farbstoff</span></td>
+            <td class="g-price">30 ⚜</td>
+            <td>15 – 65 ⚜</td>
+            <td><div class="vol-bar"><span style="width:62%"></span></div><span class="g-vol">Hoch</span></td>
+            <td>☀️ Sommer</td>
+            <td class="g-tip">Ergänzt Textilhandel. Preise steigen bei politischer Stabilität stark.</td>
+          </tr>
+          <tr>
+            <td><span class="g-name"><span class="g-icon">🌾</span>Getreide</span></td>
+            <td class="g-price">8 ⚜</td>
+            <td>3 – 20 ⚜</td>
+            <td><div class="vol-bar"><span style="width:50%"></span></div><span class="g-vol">Mittel</span></td>
+            <td>🍂 Herbst</td>
+            <td class="g-tip">Billig und risikoarm. Perfekt für Lagerung bis zum Winter, wenn Preise steigen.</td>
+          </tr>
+          <tr>
+            <td><span class="g-name"><span class="g-icon">🍷</span>Wein</span></td>
+            <td class="g-price">22 ⚜</td>
+            <td>12 – 45 ⚜</td>
+            <td><div class="vol-bar"><span style="width:35%"></span></div><span class="g-vol">Niedrig</span></td>
+            <td>❄️ Winter</td>
+            <td class="g-tip">Im Winter bis +4 Florin Bonus pro Runde. Via Bristol importieren.</td>
+          </tr>
+          <tr>
+            <td><span class="g-name"><span class="g-icon">🫙</span>Gewürze</span></td>
+            <td class="g-price">80 ⚜</td>
+            <td>45 – 160 ⚜</td>
+            <td><div class="vol-bar"><span style="width:90%"></span></div><span class="g-vol">Extrem</span></td>
+            <td>Ganzjährig</td>
+            <td class="g-tip">Die profitabelste Ware überhaupt. Nur für erfahrene Händler mit Kapitalreserve.</td>
+          </tr>
+          <tr>
+            <td><span class="g-name"><span class="g-icon">⚙️</span>Eisenwaren</span></td>
+            <td class="g-price">35 ⚜</td>
+            <td>18 – 70 ⚜</td>
+            <td><div class="vol-bar"><span style="width:45%"></span></div><span class="g-vol">Mittel</span></td>
+            <td>🌸 Frühling</td>
+            <td class="g-tip">Stabil und krisenresistent. Preise steigen bei politischen Unruhen merklich.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ── UPGRADES ── -->
+<section id="upgrades">
+  <div class="upgrades-inner">
+    <div class="upgrades-header reveal">
+      <p class="section-label">Verbesserungen</p>
+      <h2 class="section-title">Der Weg zum Imperium</h2>
+      <p class="section-body">Sechs Upgrades definieren Euren Handelsstil. Jede Investition öffnet neue Möglichkeiten – und schließt andere aus.</p>
+    </div>
+
+    <div class="upgrades-timeline">
+      <div class="ut-item reveal reveal-delay-1">
+        <div class="ut-header">
+          <span class="ut-icon">🏗️</span>
+          <div class="ut-name">Großes Lagerhaus</div>
+          <span class="ut-cost">500 ⚜</span>
+        </div>
+        <p class="ut-desc">Erhöht Eure Lagerkapazität von 80 auf 200 Einheiten. Ermöglicht größere Mengengeschäfte und saisonale Vorratshaltung. Voraussetzung für die Werkstatt.</p>
+      </div>
+
+      <div class="ut-item reveal reveal-delay-2">
+        <div class="ut-header">
+          <span class="ut-icon">🔨</span>
+          <div class="ut-name">Eigene Werkstatt</div>
+          <span class="ut-cost">800 ⚜</span>
+        </div>
+        <p class="ut-desc">Eure Schneider veredeln Rohstoffe direkt. Wolle und Leinen erzielen 15% höhere Verkaufspreise. Lohnt sich bei intensivem Textilhandel schnell.</p>
+        <p class="ut-req">⚠ Benötigt: Großes Lagerhaus</p>
+      </div>
+
+      <div class="ut-item reveal reveal-delay-3">
+        <div class="ut-header">
+          <span class="ut-icon">⛵</span>
+          <div class="ut-name">Handelsschiff</div>
+          <span class="ut-cost">1.500 ⚜</span>
+        </div>
+        <p class="ut-desc">Die teuerste und lohnendste Investition. Schaltet die Seerouten nach Flandern (+30%), Brügge (+35%) und Venedig (+45%) frei. Ein Sturm kann es beschädigen.</p>
+      </div>
+
+      <div class="ut-item reveal reveal-delay-1">
+        <div class="ut-header">
+          <span class="ut-icon">⚜️</span>
+          <div class="ut-name">Gildenmitgliedschaft</div>
+          <span class="ut-cost">600 ⚜</span>
+        </div>
+        <p class="ut-desc">Sofortiger Ruf-Bonus von +20, dauerhafte Steuerreduktion von 8% auf 6%, Zugang zu exklusiven Gildeware-Angeboten und Schutz vor manchen Ereignissen.</p>
+      </div>
+
+      <div class="ut-item reveal reveal-delay-2">
+        <div class="ut-header">
+          <span class="ut-icon">📜</span>
+          <div class="ut-name">Königliche Charta</div>
+          <span class="ut-cost">2.000 ⚜</span>
+        </div>
+        <p class="ut-desc">Das Siegel des Königs befreit Euch von Inlandszöllen und senkt die Steuern auf 3%. Das prestigeträchtigste Upgrade – und das teuerste.</p>
+        <p class="ut-req">⚠ Benötigt: Gildenmitgliedschaft</p>
+      </div>
+
+      <div class="ut-item reveal reveal-delay-3">
+        <div class="ut-header">
+          <span class="ut-icon">🏪</span>
+          <div class="ut-name">Hafenstand</div>
+          <span class="ut-cost">350 ⚜</span>
+        </div>
+        <p class="ut-desc">Ein Stand direkt am Hafen. Günstigere Einkaufspreise (-10%) und größere verfügbare Warenmengen. Ideal als erste Investition für schnellen Kapitalaufbau.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── EVENTS ── -->
+<section id="events">
+  <div class="events-inner">
+    <div class="events-header reveal">
+      <p class="section-label">Zufalls-Ereignisse</p>
+      <h2 class="section-title">London ist unberechenbar</h2>
+      <p class="section-body">Nach jeder Runde kann eines von zehn historischen Ereignissen eintreten. Manche ruinieren, manche bereichern – alle prägen Eure Geschichte.</p>
+    </div>
+
+    <div class="events-grid">
+      <div class="ev-card bad reveal reveal-delay-1">
+        <span class="ev-icon">☠️</span>
+        <div class="ev-name">Die Schwarze Pest</div>
+        <p class="ev-desc">Die Seuche wütet durch die Gassen. Ihr verliert 15% Eures Kapitals und 10 Ruf. Händler fliehen, Märkte kollabieren.</p>
+        <span class="ev-type neg">Negativ · 4%</span>
+      </div>
+
+      <div class="ev-card bad reveal reveal-delay-2">
+        <span class="ev-icon">🔥</span>
+        <div class="ev-name">Feuer im Lagerhaus</div>
+        <p class="ev-desc">Flammen vernichten 40% aller eingelagerten Waren. Schnelles Handeln rettet den Rest – aber der Schaden ist erheblich.</p>
+        <span class="ev-type neg">Negativ · 6%</span>
+      </div>
+
+      <div class="ev-card bad reveal reveal-delay-3">
+        <span class="ev-icon">🗡️</span>
+        <div class="ev-name">Einbruch & Raub</div>
+        <p class="ev-desc">Diebe überfielen Euer Kontor in der Nacht. Zwischen 50 und 200 Florin werden gestohlen. Ohne Wächter seid Ihr schutzlos.</p>
+        <span class="ev-type neg">Negativ · 7%</span>
+      </div>
+
+      <div class="ev-card bad reveal reveal-delay-4">
+        <span class="ev-icon">⚔️</span>
+        <div class="ev-name">Politische Unruhen</div>
+        <p class="ev-desc">Aufstände auf den Straßen Londons. Handel wird für eine Runde eingeschränkt – alle Kauf- und Verkaufspreise sind ungünstig.</p>
+        <span class="ev-type neg">Negativ · 5%</span>
+      </div>
+
+      <div class="ev-card good reveal reveal-delay-1">
+        <span class="ev-icon">🌾</span>
+        <div class="ev-name">Reiche Ernte</div>
+        <p class="ev-desc">Eine ungewöhnlich reiche Ernte belebt den Handel. Ihr erhaltet zwischen 30 und 110 Florin zusätzlichen Handelsumsatz.</p>
+        <span class="ev-type pos">Positiv · 8%</span>
+      </div>
+
+      <div class="ev-card good reveal reveal-delay-2">
+        <span class="ev-icon">👑</span>
+        <div class="ev-name">Königlicher Besuch</div>
+        <p class="ev-desc">König Edward beehrt London. Händler mit Ruf über 50 werden mit königlicher Gunst belohnt – bis zu 300 Florin extra.</p>
+        <span class="ev-type pos">Positiv · 5%</span>
+      </div>
+
+      <div class="ev-card good reveal reveal-delay-3">
+        <span class="ev-icon">⚓</span>
+        <div class="ev-name">Neues Handelsabkommen</div>
+        <p class="ev-desc">Eine Handelsdelegation bietet Euch exklusive Konditionen. Für drei Runden erhaltet Ihr 10% höhere Verkaufspreise auf allen Routen.</p>
+        <span class="ev-type pos">Positiv · 6%</span>
+      </div>
+
+      <div class="ev-card reveal reveal-delay-4">
+        <span class="ev-icon">⚜️</span>
+        <div class="ev-name">Gildeforderung</div>
+        <p class="ev-desc">Die Gilde verlangt eine Sonderzahlung. Mitglieder zahlen 50 Florin, Außenseiter bis zu 120 Florin. Niemand kann sich der Gilde entziehen.</p>
+        <span class="ev-type mix">Gemischt · 6%</span>
+      </div>
+
+      <div class="ev-card reveal reveal-delay-1">
+        <span class="ev-icon">🌊</span>
+        <div class="ev-name">Seesturm</div>
+        <p class="ev-desc">Ein heftiger Sturm auf der Nordsee. Mit eigenem Schiff: teure Reparaturen. Ohne Schiff: Eure Konkurrenten verlieren Ware – Preise steigen.</p>
+        <span class="ev-type mix">Gemischt · 5%</span>
+      </div>
+
+      <div class="ev-card good reveal reveal-delay-2">
+        <span class="ev-icon">🗺️</span>
+        <div class="ev-name">Neue Route entdeckt</div>
+        <p class="ev-desc">Eure Kundschafter berichten von bisher unbekannten Handelswegen. Ruf +8. Neue Kontakte öffnen sich für zukünftige Geschäfte.</p>
+        <span class="ev-type pos">Positiv · 7%</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DOWNLOAD ── -->
+<section id="download">
+  <div class="download-inner reveal">
+    <span class="download-seal">⚜️</span>
+    <h2 class="download-title">Startet Euer Imperium</h2>
+    <p class="download-text">
+      Eine einzelne HTML-Datei. Kein Server, keine Registrierung, keine Installation.<br>
+      Öffnet sie in jedem modernen Browser und beginnt Euren Aufstieg.
+    </p>
+
+    <div class="download-specs">
+      <div class="dspec">
+        <span class="dspec-val">HTML</span>
+        <span class="dspec-lbl">Dateiformat</span>
+      </div>
+      <div class="dspec">
+        <span class="dspec-val">~80 KB</span>
+        <span class="dspec-lbl">Dateigröße</span>
+      </div>
+      <div class="dspec">
+        <span class="dspec-val">Lokal</span>
+        <span class="dspec-lbl">Läuft offline</span>
+      </div>
+      <div class="dspec">
+        <span class="dspec-val">JSON</span>
+        <span class="dspec-lbl">Spielstand</span>
+      </div>
+    </div>
+
+    <a href="medieval_trade_empire.html" class="btn-primary" download style="margin:0 auto;display:inline-flex">
+      ⬇ &nbsp; medieval_trade_empire.html
+    </a>
+
+    <p style="margin-top:20px;font-size:0.75rem;opacity:0.35;font-style:italic">
+      Kostenlos · Keine Werbung · Keine Daten werden übertragen
+    </p>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">⚜ Medieval Trade Empire</div>
+  <div class="footer-links">
+    <a href="#features">Systeme</a>
+    <a href="#rivals">Rivalen</a>
+    <a href="#howto">Anleitung</a>
+    <a href="#goods">Waren</a>
+    <a href="#events">Ereignisse</a>
+    <a href="#upgrades">Upgrades</a>
+    <a href="medieval_trade_empire.html" download>Download</a>
+  </div>
+  <p class="footer-copy">London, Anno Domini 1348 · Ein Browserspiel in einer HTML-Datei · Möge Euer Handel gedeihen</p>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

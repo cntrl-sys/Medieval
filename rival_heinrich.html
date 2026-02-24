@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heinrich der Reiche – Medieval Trade Empire</title>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchment: #c8a96e; --parchment-light: #e8d5a3;
+  --gold: #c9922a; --gold-bright: #f0c040; --gold-dim: #7a5518;
+  --bg: #080503; --bg2: #0f0a05; --panel: #14100a;
+  --border: #4a3012; --border-bright: #8a6028;
+  --accent: #b87820;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--parchment-light); font-family:'IM Fell English',serif; overflow-x:hidden; }
+body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"); opacity:.6; }
+
+nav { position:fixed; top:0; left:0; right:0; z-index:500; display:flex; align-items:center; justify-content:space-between; padding:0 40px; height:60px; background:linear-gradient(180deg,rgba(8,5,3,0.98),rgba(8,5,3,0.85)); border-bottom:1px solid rgba(200,150,40,0.2); backdrop-filter:blur(8px); }
+.nav-logo { font-family:'UnifrakturMaguntia',cursive; font-size:1.4rem; color:var(--gold-bright); text-decoration:none; letter-spacing:1px; text-shadow:0 0 20px rgba(240,192,64,0.3); }
+.nav-back { font-family:'IM Fell English SC',serif; font-size:0.78rem; color:var(--parchment); opacity:.65; text-decoration:none; letter-spacing:1.5px; transition:all .2s; }
+.nav-back:hover { opacity:1; color:var(--gold-bright); }
+
+/* ── HERO PORTRAIT ── */
+#hero {
+  min-height: 80vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  text-align:center;
+  position:relative; overflow:hidden; padding:80px 20px 60px;
+}
+
+.hero-portrait-bg {
+  position:absolute; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse 60% 80% at 50% 20%, #2a1808 0%, #140c04 50%, #080503 100%);
+}
+.hero-portrait-figure {
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  z-index:1; width:100%; max-width:600px;
+  display:flex; align-items:flex-start; justify-content:center;
+  padding-top:80px;
+}
+.big-portrait {
+  font-size:clamp(8rem,20vw,16rem);
+  filter: drop-shadow(0 20px 60px rgba(0,0,0,0.9)) drop-shadow(0 0 40px rgba(200,150,40,0.15));
+  line-height:1;
+}
+
+.hero-vignette {
+  position:absolute; inset:0; z-index:2;
+  background: radial-gradient(ellipse 100% 70% at 50% 100%, rgba(8,5,3,1) 0%, rgba(8,5,3,0.5) 60%, transparent 100%);
+}
+
+.hero-content { position:relative; z-index:3; max-width:700px; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+.hero-badge { font-family:'IM Fell English SC',serif; font-size:.72rem; letter-spacing:4px; color:var(--gold); opacity:.75; text-transform:uppercase; margin-bottom:10px; animation:fadeUp .8s ease .2s both; }
+.hero-name { font-family:'UnifrakturMaguntia',cursive; font-size:clamp(3rem,8vw,5.5rem); color:var(--gold-bright); text-shadow:0 0 40px rgba(240,192,64,0.4),0 0 80px rgba(200,130,20,0.15); line-height:1.05; margin-bottom:8px; animation:fadeUp .8s ease .3s both; letter-spacing:2px; }
+.hero-epithet { font-family:'Cinzel',serif; font-size:1rem; color:var(--parchment); opacity:.65; letter-spacing:3px; margin-bottom:24px; animation:fadeUp .8s ease .4s both; }
+.hero-quote { font-style:italic; font-size:1.1rem; color:var(--parchment-light); opacity:.8; line-height:1.9; animation:fadeUp .8s ease .5s both; max-width:500px; margin:0 auto 32px; }
+
+.stat-strip { display:flex; gap:0; border:1px solid var(--border); border-radius:4px; overflow:hidden; margin:0 auto 32px; max-width:450px; animation:fadeUp .8s ease .6s both; }
+.sstat { flex:1; padding:14px 10px; text-align:center; border-right:1px solid var(--border); background:linear-gradient(135deg,#14100a,#0e0a06); }
+.sstat:last-child { border-right:none; }
+.sstat-val { font-family:'Cinzel',serif; font-size:1.2rem; font-weight:700; color:var(--gold-bright); display:block; }
+.sstat-lbl { font-size:.62rem; letter-spacing:1.5px; text-transform:uppercase; opacity:.4; font-family:'IM Fell English SC',serif; }
+
+.hero-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; animation:fadeUp .8s ease .7s both; }
+.btn-primary { display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#3a2008,#5a3010,#7a4018); border:2px solid var(--gold); color:var(--gold-bright); font-family:'Cinzel',serif; font-size:.9rem; font-weight:600; padding:12px 28px; border-radius:4px; cursor:pointer; text-decoration:none; letter-spacing:1.5px; transition:all .25s; }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 6px 30px rgba(200,150,40,0.2); }
+.btn-secondary { display:inline-flex; align-items:center; gap:8px; background:transparent; border:1px solid var(--border-bright); color:var(--parchment); font-family:'IM Fell English SC',serif; font-size:.82rem; padding:11px 22px; border-radius:4px; cursor:pointer; text-decoration:none; letter-spacing:1.5px; transition:all .2s; }
+.btn-secondary:hover { border-color:var(--gold); color:var(--gold-bright); }
+
+/* ── CONTENT ── */
+section { padding:80px 40px; }
+.section-label { font-family:'IM Fell English SC',serif; font-size:.72rem; letter-spacing:4px; color:var(--gold); opacity:.7; text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:12px; }
+.section-label::before,.section-label::after { content:''; flex:1; max-width:60px; border-top:1px solid var(--border-bright); opacity:.5; }
+.section-title { font-family:'UnifrakturMaguntia',cursive; font-size:clamp(1.8rem,3.5vw,2.8rem); color:var(--gold-bright); text-shadow:0 0 20px rgba(240,192,64,0.2); margin-bottom:14px; line-height:1.15; }
+.section-body { font-size:.95rem; line-height:2; color:var(--parchment); opacity:.8; font-style:italic; }
+
+.content-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; max-width:1100px; margin:0 auto; align-items:start; }
+@media(max-width:768px){ .content-grid{grid-template-columns:1fr;gap:40px;} }
+
+/* ── PROFILE ── */
+#profile { background:var(--bg2); }
+
+.profile-block { background:linear-gradient(135deg,#14100a,#0e0a06); border:1px solid var(--border); border-radius:6px; padding:28px; margin-bottom:20px; }
+.pb-title { font-family:'Cinzel',serif; font-size:.85rem; letter-spacing:1.5px; text-transform:uppercase; color:var(--gold); opacity:.75; margin-bottom:14px; }
+.pb-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(74,48,18,.25); font-size:.85rem; }
+.pb-row:last-child { border-bottom:none; }
+.pb-key { color:var(--parchment); opacity:.6; font-style:italic; }
+.pb-val { color:var(--parchment-light); font-weight:bold; }
+.pb-val.gold { color:var(--gold-bright); }
+
+.trait-list { display:flex; flex-direction:column; gap:10px; }
+.trait { display:flex; align-items:flex-start; gap:12px; padding:10px; background:rgba(200,150,40,.03); border:1px solid rgba(74,48,18,.3); border-radius:4px; font-size:.83rem; line-height:1.7; }
+.trait-icon { font-size:1.1rem; flex-shrink:0; margin-top:1px; }
+.trait-text { color:var(--parchment); opacity:.75; font-style:italic; }
+
+/* ── STORY ── */
+#story { background:var(--bg); }
+.story-text { font-size:.95rem; line-height:2.1; color:var(--parchment); opacity:.82; font-style:italic; margin-bottom:20px; border-left:2px solid var(--gold-dim); padding-left:20px; }
+
+/* ── TACTICS ── */
+#tactics { background:var(--bg2); }
+.tactics-inner { max-width:1100px; margin:0 auto; }
+.tactic-card { background:linear-gradient(135deg,#14100a,#0e0a06); border:1px solid var(--border); border-radius:5px; padding:22px; margin-bottom:16px; display:flex; gap:16px; align-items:flex-start; transition:border-color .2s; }
+.tactic-card:hover { border-color:var(--border-bright); }
+.tactic-icon { font-size:2rem; flex-shrink:0; }
+.tactic-title { font-family:'Cinzel',serif; font-size:.9rem; font-weight:600; color:var(--gold-bright); margin-bottom:5px; }
+.tactic-desc { font-size:.83rem; line-height:1.8; color:var(--parchment); opacity:.7; font-style:italic; }
+
+/* ── COUNTER ── */
+#counter { background:var(--bg); }
+.counter-inner { max-width:900px; margin:0 auto; }
+
+.counter-box { background:linear-gradient(135deg,#14100a,#0e0a06); border:1px solid var(--border); border-radius:6px; padding:28px; }
+.weakness-item { display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-bottom:1px solid rgba(74,48,18,.25); }
+.weakness-item:last-child { border-bottom:none; }
+.wi-icon { font-size:1.3rem; flex-shrink:0; }
+.wi-title { font-family:'Cinzel',serif; font-size:.88rem; color:var(--gold-bright); margin-bottom:4px; }
+.wi-desc { font-size:.82rem; line-height:1.7; color:var(--parchment); opacity:.65; font-style:italic; }
+
+/* ── RIVALS NAV ── */
+#rivals-nav { background:var(--bg2); }
+.rivals-nav-inner { max-width:900px; margin:0 auto; }
+.rn-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:30px; }
+@media(max-width:600px){ .rn-grid{grid-template-columns:1fr;} }
+.rn-card { display:flex; gap:14px; align-items:center; background:linear-gradient(135deg,#14100a,#0e0a06); border:1px solid var(--border); border-radius:5px; padding:16px 20px; text-decoration:none; transition:all .2s; }
+.rn-card:hover { border-color:var(--border-bright); transform:translateY(-2px); }
+.rn-icon { font-size:2rem; }
+.rn-name { font-family:'UnifrakturMaguntia',cursive; font-size:1.3rem; color:var(--gold-bright); }
+.rn-role { font-size:.72rem; color:var(--parchment); opacity:.5; font-style:italic; }
+.rn-arrow { margin-left:auto; color:var(--gold); opacity:.5; font-size:1.2rem; }
+
+footer { background:linear-gradient(180deg,var(--bg2),#040302); border-top:1px solid var(--border); padding:32px 40px; text-align:center; }
+.footer-logo { font-family:'UnifrakturMaguntia',cursive; font-size:1.4rem; color:var(--gold-dim); margin-bottom:10px; }
+.footer-copy { font-size:.72rem; opacity:.25; font-style:italic; }
+
+.reveal { opacity:0; transform:translateY(24px); transition:opacity .65s ease, transform .65s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay:.1s; } .reveal-delay-2 { transition-delay:.2s; } .reveal-delay-3 { transition-delay:.3s; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">⚜ M.T.E.</a>
+  <a href="index.html#rivals" class="nav-back">← Zurück zu den Rivalen</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-portrait-bg"></div>
+  <div class="hero-portrait-figure">
+    <span class="big-portrait">🎩</span>
+  </div>
+  <div class="hero-vignette"></div>
+
+  <div class="hero-content">
+    <p class="hero-badge">⚔ Rivale I · London, 1348</p>
+    <h1 class="hero-name">Heinrich der Reiche</h1>
+    <p class="hero-epithet">Seidenhändler · Geldverleiher · Machtmensch</p>
+
+    <p class="hero-quote">
+      „Gold kauft alles – den König, die Gilde, und wenn nötig auch das Gewissen.<br>
+      Wer arm bleibt, war nicht schlau genug."
+    </p>
+
+    <div class="stat-strip">
+      <div class="sstat"><span class="sstat-val">600 ⚜</span><span class="sstat-lbl">Startkapital</span></div>
+      <div class="sstat"><span class="sstat-val">35</span><span class="sstat-lbl">Ruf</span></div>
+      <div class="sstat"><span class="sstat-val">✨ Seide</span><span class="sstat-lbl">Spezialität</span></div>
+      <div class="sstat"><span class="sstat-val">Hoch</span><span class="sstat-lbl">Gefahr</span></div>
+    </div>
+
+    <div class="hero-btns">
+      <a href="medieval_trade_empire.html" class="btn-primary" download>⬇ Spiel herunterladen</a>
+      <a href="index.html" class="btn-secondary">← Zur Hauptseite</a>
+    </div>
+  </div>
+</section>
+
+<!-- PROFILE -->
+<section id="profile">
+  <div class="content-grid">
+    <div class="reveal">
+      <p class="section-label">Steckbrief</p>
+      <h2 class="section-title">Der Kaufmann</h2>
+      <p class="section-body">Heinrich ist der vermögendste Händler Londons – und der skrupelloseste. Er kennt keine Freunde, nur nützliche Geschäftspartner.</p>
+
+      <br>
+
+      <div class="profile-block">
+        <div class="pb-title">📋 Personaldaten</div>
+        <div class="pb-row"><span class="pb-key">Bürgerlicher Name</span><span class="pb-val">Heinrich von Augsburg</span></div>
+        <div class="pb-row"><span class="pb-key">Herkunft</span><span class="pb-val">Augsburg, HRR</span></div>
+        <div class="pb-row"><span class="pb-key">In London seit</span><span class="pb-val">1331</span></div>
+        <div class="pb-row"><span class="pb-key">Startkapital</span><span class="pb-val gold">600 Florin</span></div>
+        <div class="pb-row"><span class="pb-key">Haupthandel</span><span class="pb-val">Seide, Gewürze</span></div>
+        <div class="pb-row"><span class="pb-key">Ruf zu Spielbeginn</span><span class="pb-val">35 / 100</span></div>
+        <div class="pb-row"><span class="pb-key">Mitglied der Gilde</span><span class="pb-val gold">Ja – Gründungsmitglied</span></div>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <p class="section-label">Charakter</p>
+      <h2 class="section-title">Eigenschaften</h2>
+      <p class="section-body">Kaltblütig und brillant. Heinrich denkt immer drei Züge voraus.</p>
+      <br>
+      <div class="trait-list">
+        <div class="trait"><span class="trait-icon">🧠</span><span class="trait-text"><strong style="color:var(--gold-bright)">Brillanter Stratege.</strong> Heinrich kauft immer dann, wenn andere verkaufen. Er erkennt Preistiefs Wochen im Voraus und handelt entsprechend.</span></div>
+        <div class="trait"><span class="trait-icon">💰</span><span class="trait-text"><strong style="color:var(--gold-bright)">Geldverleiher im Nebenerwerb.</strong> Notleidenden Händlern leiht er Florin – zu Zinsen, die kein Gerichtsurteil stoppen kann.</span></div>
+        <div class="trait"><span class="trait-icon">🕵️</span><span class="trait-text"><strong style="color:var(--gold-bright)">Weitreichendes Informationsnetz.</strong> Heinrich weiß als Erster von kommenden Ereignissen. Seine Informanten sitzen überall in der Stadt.</span></div>
+        <div class="trait"><span class="trait-icon">⚔️</span><span class="trait-text"><strong style="color:var(--gold-bright)">Aggressiver Konkurrent.</strong> Wenn Heinrich stärker ist als Ihr, stiehlt er aktiv Marktanteile. Er beobachtet Eure Handelsrouten.</span></div>
+        <div class="trait"><span class="trait-icon">❄️</span><span class="trait-text"><strong style="color:var(--gold-bright)">Kein Mitgefühl.</strong> Die Pest macht ihm keine Angst – er spekuliert sogar auf fallende Preise und kauft günstig in Krisenzeiten.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STORY -->
+<section id="story">
+  <div class="content-grid">
+    <div class="reveal">
+      <p class="section-label">Geschichte</p>
+      <h2 class="section-title">Der Aufstieg des Reichen</h2>
+      <p class="section-body">Vom Fuggerlehrling zum Londoner Handelsherren – Heinrichs Leben ist eine Geschichte unerbittlichen Willens.</p>
+      <br>
+      <p class="story-text">Heinrich von Augsburg kam 1331 als 22-jähriger Lehrling der Fugger-Familie nach London. Er brachte nichts außer einem Brief der Empfehlung und einem unerschütterlichen Glauben an die Macht des Geldes.</p>
+      <p class="story-text">In seinen ersten Jahren arbeitete er als Buchhalter für einen flämischen Tuchhändler, lernte die Marktmechanismen Londons und sparte jeden Florin. 1336 eröffnete er sein eigenes Seidenkontor am Cheapside.</p>
+      <p class="story-text">Was folgte, war kein langsamer Aufstieg – sondern ein Sturm. Heinrich erkannte früher als alle anderen das Potential der Seidenspekulationen. Er kaufte in Venedig günstig und verkaufte in London dreifach. 1340 war er der reichste Privatmann Londons unterhalb des Adels.</p>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <p class="section-label">Gegenwart</p>
+      <h2 class="section-title">1348 – Der Mächtigste</h2>
+      <p class="section-body">Heute besitzt Heinrich drei Lagerhäuser, zwei Schiffe und einen direkten Draht zum königlichen Hof.</p>
+      <br>
+      <p class="story-text">Mit dem Ausbruch der Pest 1347 sah Heinrich eine Chance, wo andere nur Schrecken sahen. Während Händler flohen, kaufte er deren Waren zu Spottpreisen. Er ist jetzt derjenige, der Euren Marktanteil am direktesten bedroht.</p>
+      <p class="story-text">Er ist Mitglied der Kaufmannsgilde seit deren Gründung und sitzt im inneren Rat. Wer gegen ihn konkurriert, kämpft nicht nur gegen einen Mann – er kämpft gegen sein gesamtes Netzwerk.</p>
+      <p class="story-text" style="color:var(--gold-bright);opacity:.9">Im Spiel wächst sein Kapital schnell und er greift Euren Umsatz direkt an, wenn sein Vermögen das Eure übersteigt. Haltet ihn klein – oder werdet selbst klein gehalten.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TACTICS -->
+<section id="tactics">
+  <div class="tactics-inner">
+    <div class="reveal" style="text-align:center;max-width:700px;margin:0 auto 50px;">
+      <p class="section-label" style="justify-content:center;">Strategie</p>
+      <h2 class="section-title">Heinrichs Handelstaktiken</h2>
+      <p class="section-body" style="text-align:center;margin:0 auto;">So geht Heinrich vor – und wie Ihr Euch darauf einstellt.</p>
+    </div>
+
+    <div class="tactic-card reveal reveal-delay-1">
+      <span class="tactic-icon">📈</span>
+      <div>
+        <div class="tactic-title">Seiden-Spekulation</div>
+        <p class="tactic-desc">Heinrich kauft Seide in Mengen auf, wenn die Preise tief sind, und wartet auf den Hochpunkt. Dann fluten seine Lager den Markt – Preise fallen, andere Händler verlieren. Konter: Kauft Seide nicht wenn Heinrich schon viel lagert.</p>
+      </div>
+    </div>
+
+    <div class="tactic-card reveal reveal-delay-2">
+      <span class="tactic-icon">🕵️</span>
+      <div>
+        <div class="tactic-title">Frühwarnsystem</div>
+        <p class="tactic-desc">Dank seiner Informanten kennt Heinrich kommende Ereignisse früher. Bei Gerüchten über Pest kauft er Eisenwaren auf. Bei politischer Stabilität investiert er in Luxusgüter. Ihr müsst schneller sein.</p>
+      </div>
+    </div>
+
+    <div class="tactic-card reveal reveal-delay-3">
+      <span class="tactic-icon">⚔️</span>
+      <div>
+        <div class="tactic-title">Marktverdrängung</div>
+        <p class="tactic-desc">Im Spiel: Wenn Heinrichs Kapital Eures um das 1,5-Fache übersteigt, hat er eine 15%ige Chance pro Runde, Euch direkt 3% Eures Kapitals als „verlorene Umsätze" wegzunehmen. Haltet sein Kapital unter Kontrolle.</p>
+      </div>
+    </div>
+
+    <div class="tactic-card reveal">
+      <span class="tactic-icon">💸</span>
+      <div>
+        <div class="tactic-title">Geldverleih-Falle</div>
+        <p class="tactic-desc">In der Spielwelt ist Heinrich der Grund, warum Gildegebühren so hoch sind für Nicht-Mitglieder. Er sitzt im Rat und setzt Regeln zu seinen Gunsten. Tretet der Gilde bei – sonst spielt Ihr nach seinen Regeln.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTER -->
+<section id="counter">
+  <div class="counter-inner">
+    <div class="reveal" style="max-width:700px;margin:0 auto 40px;">
+      <p class="section-label" style="justify-content:center;">Schwächen</p>
+      <h2 class="section-title" style="text-align:center;">So bezwingt Ihr ihn</h2>
+      <p class="section-body" style="text-align:center;margin:0 auto;">Jeder Titan hat seine Achillesferse. Heinrichs Stärke ist auch seine Schwäche.</p>
+    </div>
+
+    <div class="counter-box reveal">
+      <div class="weakness-item">
+        <span class="wi-icon">🌊</span>
+        <div>
+          <div class="wi-title">Verletzlichkeit auf See</div>
+          <p class="wi-desc">Heinrich besitzt Schiffe. Ein Seesturm-Ereignis trifft ihn besonders hart – seine Reparaturkosten sind höher als Eure. Schlechte Nachrichten aus dem Ärmelkanal bedeuten gute Nachrichten für Euch.</p>
+        </div>
+      </div>
+      <div class="weakness-item">
+        <span class="wi-icon">⚜️</span>
+        <div>
+          <div class="wi-title">Gildeabhängigkeit</div>
+          <p class="wi-desc">Heinrich braucht die Gilde für sein Netzwerk. Steiget ebenfalls in die Gilde ein und nutzt dieselben Kontakte. Auf gleichem Niveau verliert er seinen Informationsvorsprung.</p>
+        </div>
+      </div>
+      <div class="weakness-item">
+        <span class="wi-icon">📊</span>
+        <div>
+          <div class="wi-title">Zu abhängig von Seide</div>
+          <p class="wi-desc">Heinrichs gesamtes Imperium baut auf dem Seidenhandel. Wenn Seidenpreise kollabieren – was bei hoher Volatilität passiert – verliert er überproportional. Diversifiziert Ihr mehr als er, überstehens Ihr Krisen besser.</p>
+        </div>
+      </div>
+      <div class="weakness-item">
+        <span class="wi-icon">👑</span>
+        <div>
+          <div class="wi-title">Niedriger Anfangsruf</div>
+          <p class="wi-desc">Trotz seines Reichtums hat Heinrich nur Ruf 35 – er ist gefürchtet, nicht geschätzt. Baut Euren Ruf aktiv auf. Ab Ruf 60+ überholt Ihr ihn in Sachen königlicher Gunst und Gildeprivilegien.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RIVALS NAV -->
+<section id="rivals-nav">
+  <div class="rivals-nav-inner">
+    <div class="reveal" style="text-align:center;margin-bottom:10px;">
+      <p class="section-label" style="justify-content:center;">Weitere Rivalen</p>
+      <h2 class="section-title" style="text-align:center;">Die anderen Feinde</h2>
+    </div>
+    <div class="rn-grid reveal reveal-delay-1">
+      <a href="rival_margarethe.html" class="rn-card">
+        <span class="rn-icon">👸</span>
+        <div>
+          <div class="rn-name">Margarethe von Guild</div>
+          <div class="rn-role">Gildemeisterin · Gewürzhändlerin · Strategin</div>
+        </div>
+        <span class="rn-arrow">→</span>
+      </a>
+      <a href="rival_thomas.html" class="rn-card">
+        <span class="rn-icon">🧔</span>
+        <div>
+          <div class="rn-name">Thomas le Drapier</div>
+          <div class="rn-role">Tuchhändler · Veteran · Wollfachmann</div>
+        </div>
+        <span class="rn-arrow">→</span>
+      </a>
+    </div>
+    <div style="text-align:center;margin-top:28px;" class="reveal">
+      <a href="medieval_trade_empire.html" class="btn-primary" download style="margin:0 auto;display:inline-flex">⬇ Spiel herunterladen</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">⚜ Medieval Trade Empire</div>
+  <p class="footer-copy">London, Anno Domini 1348 · Heinrich der Reiche – gefürchteter Seidenhändler Londons</p>
+</footer>
+
+<script>
+const obs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) x.target.classList.add('visible'); }), {threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>

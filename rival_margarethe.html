@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Margarethe von Guild – Medieval Trade Empire</title>
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --parchment:#c8a96e; --parchment-light:#e8d5a3;
+  --gold:#c9922a; --gold-bright:#f0c040; --gold-dim:#7a5518;
+  --bg:#05030a; --bg2:#0a0812; --panel:#100e18;
+  --border:#3a2a5a; --border-bright:#6a4a9a;
+  --accent:#7a50c0;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--parchment-light); font-family:'IM Fell English',serif; overflow-x:hidden; }
+body::after { content:''; position:fixed; inset:0; pointer-events:none; z-index:9999;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"); opacity:.6; }
+
+nav { position:fixed; top:0; left:0; right:0; z-index:500; display:flex; align-items:center; justify-content:space-between; padding:0 40px; height:60px; background:linear-gradient(180deg,rgba(5,3,10,0.98),rgba(5,3,10,0.85)); border-bottom:1px solid rgba(150,100,200,0.2); backdrop-filter:blur(8px); }
+.nav-logo { font-family:'UnifrakturMaguntia',cursive; font-size:1.4rem; color:var(--gold-bright); text-decoration:none; letter-spacing:1px; }
+.nav-back { font-family:'IM Fell English SC',serif; font-size:.78rem; color:var(--parchment); opacity:.65; text-decoration:none; letter-spacing:1.5px; transition:all .2s; }
+.nav-back:hover { opacity:1; color:var(--gold-bright); }
+
+#hero {
+  min-height:80vh;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  text-align:center; position:relative; overflow:hidden; padding:80px 20px 60px;
+}
+.hero-portrait-bg { position:absolute; inset:0; z-index:0;
+  background: radial-gradient(ellipse 60% 80% at 50% 20%, #1a0a30 0%, #0a0518 50%, #050308 100%); }
+.hero-portrait-figure { position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:1; width:100%; max-width:600px; display:flex; align-items:flex-start; justify-content:center; padding-top:80px; }
+.big-portrait { font-size:clamp(8rem,20vw,16rem); filter:drop-shadow(0 20px 60px rgba(0,0,0,0.9)) drop-shadow(0 0 40px rgba(150,100,220,0.2)); line-height:1; }
+.hero-vignette { position:absolute; inset:0; z-index:2; background:radial-gradient(ellipse 100% 70% at 50% 100%, rgba(5,3,10,1) 0%, rgba(5,3,10,0.5) 60%, transparent 100%); }
+.hero-content { position:relative; z-index:3; max-width:700px; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+.hero-badge { font-family:'IM Fell English SC',serif; font-size:.72rem; letter-spacing:4px; color:#b090e0; opacity:.8; text-transform:uppercase; margin-bottom:10px; animation:fadeUp .8s ease .2s both; }
+.hero-name { font-family:'UnifrakturMaguntia',cursive; font-size:clamp(2.5rem,7vw,5rem); color:var(--gold-bright); text-shadow:0 0 40px rgba(240,192,64,0.4),0 0 80px rgba(150,100,220,0.15); line-height:1.05; margin-bottom:8px; animation:fadeUp .8s ease .3s both; letter-spacing:2px; }
+.hero-epithet { font-family:'Cinzel',serif; font-size:1rem; color:var(--parchment); opacity:.65; letter-spacing:3px; margin-bottom:24px; animation:fadeUp .8s ease .4s both; }
+.hero-quote { font-style:italic; font-size:1.1rem; color:var(--parchment-light); opacity:.8; line-height:1.9; animation:fadeUp .8s ease .5s both; max-width:500px; margin:0 auto 32px; }
+
+.stat-strip { display:flex; gap:0; border:1px solid var(--border); border-radius:4px; overflow:hidden; margin:0 auto 32px; max-width:450px; animation:fadeUp .8s ease .6s both; }
+.sstat { flex:1; padding:14px 10px; text-align:center; border-right:1px solid var(--border); background:linear-gradient(135deg,#100e18,#0a0812); }
+.sstat:last-child { border-right:none; }
+.sstat-val { font-family:'Cinzel',serif; font-size:1.2rem; font-weight:700; color:var(--gold-bright); display:block; }
+.sstat-lbl { font-size:.62rem; letter-spacing:1.5px; text-transform:uppercase; opacity:.4; font-family:'IM Fell English SC',serif; }
+
+.hero-btns { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; animation:fadeUp .8s ease .7s both; }
+.btn-primary { display:inline-flex; align-items:center; gap:8px; background:linear-gradient(135deg,#3a2008,#5a3010,#7a4018); border:2px solid var(--gold); color:var(--gold-bright); font-family:'Cinzel',serif; font-size:.9rem; font-weight:600; padding:12px 28px; border-radius:4px; cursor:pointer; text-decoration:none; letter-spacing:1.5px; transition:all .25s; }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 6px 30px rgba(200,150,40,0.2); }
+.btn-secondary { display:inline-flex; align-items:center; gap:8px; background:transparent; border:1px solid var(--border-bright); color:var(--parchment); font-family:'IM Fell English SC',serif; font-size:.82rem; padding:11px 22px; border-radius:4px; cursor:pointer; text-decoration:none; letter-spacing:1.5px; transition:all .2s; }
+.btn-secondary:hover { border-color:var(--gold); color:var(--gold-bright); }
+
+section { padding:80px 40px; }
+.section-label { font-family:'IM Fell English SC',serif; font-size:.72rem; letter-spacing:4px; color:#b090e0; opacity:.7; text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:12px; }
+.section-label::before,.section-label::after { content:''; flex:1; max-width:60px; border-top:1px solid var(--border-bright); opacity:.5; }
+.section-title { font-family:'UnifrakturMaguntia',cursive; font-size:clamp(1.8rem,3.5vw,2.8rem); color:var(--gold-bright); text-shadow:0 0 20px rgba(240,192,64,0.2); margin-bottom:14px; line-height:1.15; }
+.section-body { font-size:.95rem; line-height:2; color:var(--parchment); opacity:.8; font-style:italic; }
+
+.content-grid { display:grid; grid-template-columns:1fr 1fr; gap:60px; max-width:1100px; margin:0 auto; align-items:start; }
+@media(max-width:768px){ .content-grid{grid-template-columns:1fr;gap:40px;} }
+
+#profile { background:var(--bg2); }
+.profile-block { background:linear-gradient(135deg,#100e18,#0a0812); border:1px solid var(--border); border-radius:6px; padding:28px; margin-bottom:20px; }
+.pb-title { font-family:'Cinzel',serif; font-size:.85rem; letter-spacing:1.5px; text-transform:uppercase; color:#b090e0; opacity:.75; margin-bottom:14px; }
+.pb-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(58,42,90,.3); font-size:.85rem; }
+.pb-row:last-child { border-bottom:none; }
+.pb-key { color:var(--parchment); opacity:.6; font-style:italic; }
+.pb-val { color:var(--parchment-light); font-weight:bold; }
+.pb-val.gold { color:var(--gold-bright); }
+
+.trait-list { display:flex; flex-direction:column; gap:10px; }
+.trait { display:flex; align-items:flex-start; gap:12px; padding:10px; background:rgba(150,100,220,.03); border:1px solid rgba(58,42,90,.4); border-radius:4px; font-size:.83rem; line-height:1.7; }
+.trait-icon { font-size:1.1rem; flex-shrink:0; margin-top:1px; }
+.trait-text { color:var(--parchment); opacity:.75; font-style:italic; }
+
+#story { background:var(--bg); }
+.story-text { font-size:.95rem; line-height:2.1; color:var(--parchment); opacity:.82; font-style:italic; margin-bottom:20px; border-left:2px solid #6a4a9a; padding-left:20px; }
+
+#tactics { background:var(--bg2); }
+.tactics-inner { max-width:1100px; margin:0 auto; }
+.tactic-card { background:linear-gradient(135deg,#100e18,#0a0812); border:1px solid var(--border); border-radius:5px; padding:22px; margin-bottom:16px; display:flex; gap:16px; align-items:flex-start; transition:border-color .2s; }
+.tactic-card:hover { border-color:var(--border-bright); }
+.tactic-icon { font-size:2rem; flex-shrink:0; }
+.tactic-title { font-family:'Cinzel',serif; font-size:.9rem; font-weight:600; color:var(--gold-bright); margin-bottom:5px; }
+.tactic-desc { font-size:.83rem; line-height:1.8; color:var(--parchment); opacity:.7; font-style:italic; }
+
+#counter { background:var(--bg); }
+.counter-inner { max-width:900px; margin:0 auto; }
+.counter-box { background:linear-gradient(135deg,#100e18,#0a0812); border:1px solid var(--border); border-radius:6px; padding:28px; }
+.weakness-item { display:flex; gap:14px; align-items:flex-start; padding:12px 0; border-bottom:1px solid rgba(58,42,90,.3); }
+.weakness-item:last-child { border-bottom:none; }
+.wi-icon { font-size:1.3rem; flex-shrink:0; }
+.wi-title { font-family:'Cinzel',serif; font-size:.88rem; color:var(--gold-bright); margin-bottom:4px; }
+.wi-desc { font-size:.82rem; line-height:1.7; color:var(--parchment); opacity:.65; font-style:italic; }
+
+#rivals-nav { background:var(--bg2); }
+.rivals-nav-inner { max-width:900px; margin:0 auto; }
+.rn-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:30px; }
+@media(max-width:600px){ .rn-grid{grid-template-columns:1fr;} }
+.rn-card { display:flex; gap:14px; align-items:center; background:linear-gradient(135deg,#100e18,#0a0812); border:1px solid var(--border); border-radius:5px; padding:16px 20px; text-decoration:none; transition:all .2s; }
+.rn-card:hover { border-color:var(--border-bright); transform:translateY(-2px); }
+.rn-icon { font-size:2rem; }
+.rn-name { font-family:'UnifrakturMaguntia',cursive; font-size:1.3rem; color:var(--gold-bright); }
+.rn-role { font-size:.72rem; color:var(--parchment); opacity:.5; font-style:italic; }
+.rn-arrow { margin-left:auto; color:var(--gold); opacity:.5; font-size:1.2rem; }
+
+footer { background:linear-gradient(180deg,var(--bg2),#020104); border-top:1px solid var(--border); padding:32px 40px; text-align:center; }
+.footer-logo { font-family:'UnifrakturMaguntia',cursive; font-size:1.4rem; color:var(--gold-dim); margin-bottom:10px; }
+.footer-copy { font-size:.72rem; opacity:.25; font-style:italic; }
+
+.reveal { opacity:0; transform:translateY(24px); transition:opacity .65s ease, transform .65s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay:.1s; } .reveal-delay-2 { transition-delay:.2s; } .reveal-delay-3 { transition-delay:.3s; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">⚜ M.T.E.</a>
+  <a href="index.html#rivals" class="nav-back">← Zurück zu den Rivalen</a>
+</nav>
+
+<section id="hero">
+  <div class="hero-portrait-bg"></div>
+  <div class="hero-portrait-figure"><span class="big-portrait">👸</span></div>
+  <div class="hero-vignette"></div>
+
+  <div class="hero-content">
+    <p class="hero-badge">⚔ Rivale II · London, 1348</p>
+    <h1 class="hero-name">Margarethe von Guild</h1>
+    <p class="hero-epithet">Gildemeisterin · Gewürzhändlerin · Netzwerkerin</p>
+    <p class="hero-quote">
+      „Wer die Gilde kontrolliert, kontrolliert London.<br>
+      Wer London kontrolliert, kontrolliert den König."
+    </p>
+    <div class="stat-strip">
+      <div class="sstat"><span class="sstat-val">400 ⚜</span><span class="sstat-lbl">Startkapital</span></div>
+      <div class="sstat"><span class="sstat-val">55</span><span class="sstat-lbl">Ruf</span></div>
+      <div class="sstat"><span class="sstat-val">🫙 Gewürze</span><span class="sstat-lbl">Spezialität</span></div>
+      <div class="sstat"><span class="sstat-val">Mittel</span><span class="sstat-lbl">Gefahr</span></div>
+    </div>
+    <div class="hero-btns">
+      <a href="medieval_trade_empire.html" class="btn-primary" download>⬇ Spiel herunterladen</a>
+      <a href="index.html" class="btn-secondary">← Zur Hauptseite</a>
+    </div>
+  </div>
+</section>
+
+<section id="profile">
+  <div class="content-grid">
+    <div class="reveal">
+      <p class="section-label">Steckbrief</p>
+      <h2 class="section-title">Die Meisterin</h2>
+      <p class="section-body">Margarethe ist die gefährlichste Konkurrentin nicht wegen ihres Kapitals, sondern wegen ihres Einflusses. Sie ist die einzige weibliche Kauffrau im Gildenrat.</p>
+      <br>
+      <div class="profile-block">
+        <div class="pb-title">📋 Personaldaten</div>
+        <div class="pb-row"><span class="pb-key">Bürgerlicher Name</span><span class="pb-val">Margarethe Blackwood</span></div>
+        <div class="pb-row"><span class="pb-key">Herkunft</span><span class="pb-val">York, England</span></div>
+        <div class="pb-row"><span class="pb-key">In London seit</span><span class="pb-val">1338</span></div>
+        <div class="pb-row"><span class="pb-key">Startkapital</span><span class="pb-val gold">400 Florin</span></div>
+        <div class="pb-row"><span class="pb-key">Haupthandel</span><span class="pb-val">Gewürze, Farbstoff</span></div>
+        <div class="pb-row"><span class="pb-key">Ruf zu Spielbeginn</span><span class="pb-val gold">55 / 100</span></div>
+        <div class="pb-row"><span class="pb-key">Position in der Gilde</span><span class="pb-val gold">Gilderätin – höchster Ruf</span></div>
+      </div>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <p class="section-label">Charakter</p>
+      <h2 class="section-title">Eigenschaften</h2>
+      <p class="section-body">Geduldig, präzise und weitblickend. Margarethe gewinnt Kriege, die andere gar nicht bemerken.</p>
+      <br>
+      <div class="trait-list">
+        <div class="trait"><span class="trait-icon">🕸️</span><span class="trait-text"><strong style="color:var(--gold-bright)">Meisterin der Netzwerke.</strong> Margarethes Handelswege reichen bis nach Alexandria. Jeder Pfefferhändler im östlichen Mittelmeer kennt ihren Namen.</span></div>
+        <div class="trait"><span class="trait-icon">⚖️</span><span class="trait-text"><strong style="color:var(--gold-bright)">Gilderätin.</strong> Mit dem höchsten Ruf aller Rivalen sitzt sie im Rat. Regeln, die andere einengen, hat sie mitgeschrieben.</span></div>
+        <div class="trait"><span class="trait-icon">🫙</span><span class="trait-text"><strong style="color:var(--gold-bright)">Gewürz-Monopol.</strong> Ihr Zugang zu Gewürzen ist unübertroffen. Sie kauft in Venedig direkt von orientalischen Händlern – Zwischenhändler kennt sie nicht.</span></div>
+        <div class="trait"><span class="trait-icon">🌹</span><span class="trait-text"><strong style="color:var(--gold-bright)">Täuschend höflich.</strong> Während ihr Lächeln nie erlischt, arbeitet ihr Netzwerk gegen Euch. Margarethes freundliches Auftreten ist ihre gefährlichste Waffe.</span></div>
+        <div class="trait"><span class="trait-icon">🔑</span><span class="trait-text"><strong style="color:var(--gold-bright)">Schlüssel zum König.</strong> Ihr direkter Kontakt zum königlichen Hof macht sie zur mächtigsten Vermittlerin. Wer die Königliche Charta will, braucht zuerst Margarethes Segen.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="story">
+  <div class="content-grid">
+    <div class="reveal">
+      <p class="section-label">Geschichte</p>
+      <h2 class="section-title">Die Tochter des Krämers</h2>
+      <p class="section-body">Eine Frau im Handel des 14. Jahrhunderts? In London ist Margarethe die Ausnahme, die die Regel beherrscht.</p>
+      <br>
+      <p class="story-text">Margarethe Blackwood wurde 1310 als Tochter eines kleinen Leinenhändlers aus York geboren. Mit sechzehn half sie im Kontor ihres Vaters, lernte Buchführung und erkannte schnell, dass Zahlen eine eigene Sprache sprechen.</p>
+      <p class="story-text">1338 heiratete sie Edmund von Guild, einen wohlhabenden Londoner Fernhändler, der fünf Jahre später an einer Lungenkrankheit starb und ihr sein komplettes Handelsimperium hinterließ. Andere Kaufleute erwarteten, dass sie es verkaufen würde.</p>
+      <p class="story-text">Sie baute es aus. Innerhalb von drei Jahren hatte sie die Gewürzrouten nach Venedig verdreifacht und Edmunds alte Kontakte durch ein Dutzend neue ersetzt. 1345 wurde sie als erste Frau in den Gildenrat gewählt – nicht ohne erheblichen Widerstand.</p>
+    </div>
+
+    <div class="reveal reveal-delay-2">
+      <p class="section-label">Gegenwart</p>
+      <h2 class="section-title">1348 – Die Mächtigste im Rat</h2>
+      <p class="section-body">Heute ist Margarethes Einfluss größer als der vieler Adliger. Gold kann man ihr nicht nehmen – denn sie handelt in Beziehungen.</p>
+      <br>
+      <p class="story-text">Ihr Ruf von 55 ist der höchste aller Rivalen. Sie hat keine Feinde, nur Schuldner und Verbündete. Wer mit ihr im Streit liegt, findet plötzlich, dass Handelsgenehmigungen langsamer bearbeitet werden.</p>
+      <p class="story-text">Die Pest von 1347 hat ihrem Geschäft wenig geschadet. Ihre Ware – Gewürze, Farbstoffe, Kräuter – gilt als Heilmittel. Die Nachfrage stieg. Margarethe lieferte und wurde reicher.</p>
+      <p class="story-text" style="color:var(--gold-bright);opacity:.9">Im Spiel verwaltet Margarethe ihre Rivalen-Position defensiv: Ihr Kapital wächst stetig und gleichmäßig. Sie ist kein Sprint, sondern ein Marathon. Unterschätzt sie nie.</p>
+    </div>
+  </div>
+</section>
+
+<section id="tactics">
+  <div class="tactics-inner">
+    <div class="reveal" style="text-align:center;max-width:700px;margin:0 auto 50px;">
+      <p class="section-label" style="justify-content:center;">Strategie</p>
+      <h2 class="section-title">Margarethes Taktiken</h2>
+      <p class="section-body" style="text-align:center;margin:0 auto;">Geduld, Netzwerke und Monopole. Drei Werkzeuge, die Reiche bauen.</p>
+    </div>
+
+    <div class="tactic-card reveal reveal-delay-1">
+      <span class="tactic-icon">🫙</span>
+      <div>
+        <div class="tactic-title">Gewürz-Monopolisierung</div>
+        <p class="tactic-desc">Margarethe kauft Gewürze systematisch auf wenn die Preise moderat sind und lagert sie. In der Hochpreisphase kontrolliert sie das Angebot und zwingt andere Händler zu ihren Konditionen.</p>
+      </div>
+    </div>
+
+    <div class="tactic-card reveal reveal-delay-2">
+      <span class="tactic-icon">⚜️</span>
+      <div>
+        <div class="tactic-title">Gilde als Werkzeug</div>
+        <p class="tactic-desc">Als Gilderätin beeinflusst Margarethe Mitgliedschaftsbedingungen und Gildegebühren. Tretet ihr nicht bei, zahlt Ihr höhere Gebühren – indirekt zu ihrem Vorteil. Die Gilde ist ihr verlängerter Arm.</p>
+      </div>
+    </div>
+
+    <div class="tactic-card reveal reveal-delay-3">
+      <span class="tactic-icon">📜</span>
+      <div>
+        <div class="tactic-title">Königliche Verbindungen</div>
+        <p class="tactic-desc">Margarethe hat direkten Zugang zum Hof von König Edward III. Beim Königsbesuch-Ereignis profitiert sie überproportional von ihrer Nähe zur Krone. Baut Euren Ruf, bevor sie es tut.</p>
+      </div>
+    </div>
+
+    <div class="tactic-card reveal">
+      <span class="tactic-icon">🌹</span>
+      <div>
+        <div class="tactic-title">Diplomatische Sabotage</div>
+        <p class="tactic-desc">Margarethe konkurriert nicht laut – sie verwaltet leise. Sie verlangsamt Eure Handelsrouten nicht aktiv, aber ihre Gildeposition macht es schwerer für Euch, dieselben Privilegien zu erhalten.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="counter">
+  <div class="counter-inner">
+    <div class="reveal" style="max-width:700px;margin:0 auto 40px;">
+      <p class="section-label" style="justify-content:center;">Schwächen</p>
+      <h2 class="section-title" style="text-align:center;">So schlägt man sie</h2>
+      <p class="section-body" style="text-align:center;margin:0 auto;">Margarethes Macht liegt in Netzwerken – und Netzwerke haben Lücken.</p>
+    </div>
+    <div class="counter-box reveal">
+      <div class="weakness-item">
+        <span class="wi-icon">💰</span>
+        <div>
+          <div class="wi-title">Niedrigeres Startkapital</div>
+          <p class="wi-desc">Trotz hohem Ruf startet Margarethe mit nur 400 Florin – weniger als Heinrich. In den ersten Runden seid Ihr gleichauf. Nutzt diese Parität für schnelle Kapitalbildung.</p>
+        </div>
+      </div>
+      <div class="weakness-item">
+        <span class="wi-icon">🫙</span>
+        <div>
+          <div class="wi-title">Fokus auf Hochpreisware</div>
+          <p class="wi-desc">Gewürze sind ihre Stärke und Schwäche zugleich. Wenn Gewürzpreise durch Ereignisse oder Oversupply kollabieren, trifft es sie härter als Euch, wenn Ihr diversifiziert seid.</p>
+        </div>
+      </div>
+      <div class="weakness-item">
+        <span class="wi-icon">🚢</span>
+        <div>
+          <div class="wi-title">Kein eigenes Schiff</div>
+          <p class="wi-desc">Margarethe verlässt sich auf fremde Transporteure für ihre Venedigrouten. Wer ein eigenes Schiff besitzt, hat schnelleren und günstigeren Zugang – ein klarer Wettbewerbsvorteil.</p>
+        </div>
+      </div>
+      <div class="weakness-item">
+        <span class="wi-icon">🌊</span>
+        <div>
+          <div class="wi-title">Stürme gefährden ihr Netz</div>
+          <p class="wi-desc">Seesturm-Ereignisse unterbrechen Margarethes Gewürzlieferketten. Ohne eigenes Schiff kann sie nicht ausweichen. Euer direktes Schiff gibt Euch Flexibilität, die ihr fehlt.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rivals-nav">
+  <div class="rivals-nav-inner">
+    <div class="reveal" style="text-align:center;margin-bottom:10px;">
+      <p class="section-label" style="justify-content:center;">Weitere Rivalen</p>
+      <h2 class="section-title" style="text-align:center;">Die anderen Feinde</h2>
+    </div>
+    <div class="rn-grid reveal reveal-delay-1">
+      <a href="rival_heinrich.html" class="rn-card">
+        <span class="rn-icon">🎩</span>
+        <div>
+          <div class="rn-name">Heinrich der Reiche</div>
+          <div class="rn-role">Seidenhändler · Geldverleiher · Machtmensch</div>
+        </div>
+        <span class="rn-arrow">→</span>
+      </a>
+      <a href="rival_thomas.html" class="rn-card">
+        <span class="rn-icon">🧔</span>
+        <div>
+          <div class="rn-name">Thomas le Drapier</div>
+          <div class="rn-role">Tuchhändler · Veteran · Wollfachmann</div>
+        </div>
+        <span class="rn-arrow">→</span>
+      </a>
+    </div>
+    <div style="text-align:center;margin-top:28px;" class="reveal">
+      <a href="medieval_trade_empire.html" class="btn-primary" download style="margin:0 auto;display:inline-flex">⬇ Spiel herunterladen</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">⚜ Medieval Trade Empire</div>
+  <p class="footer-copy">London, Anno Domini 1348 · Margarethe von Guild – Gildemeisterin und Netzwerkerin</p>
+</footer>
+
+<script>
+const obs = new IntersectionObserver(e => e.forEach(x => { if(x.isIntersecting) x.target.classList.add('visible'); }), {threshold:0.1});
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
